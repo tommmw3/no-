@@ -7,14 +7,8 @@ import Settings from "./pages/Settings";
 import { removeDefaultConsentLink } from "@/lib/consent";
 
 const AccountSection = lazy(() => import("./components/categories/Account"));
-
-const BoardAndPiecesSection = lazy(
-    () => import("./components/categories/BoardAndPieces")
-);
-
-const BugReportingSection = lazy(
-    () => import("./components/categories/BugReporting")
-);
+const BoardAndPiecesSection = lazy(() => import("./components/categories/BoardAndPieces"));
+const PiecesSection = lazy(() => import("./components/categories/Pieces"));
 
 import "@/i18n";
 import "@/index.css";
@@ -35,10 +29,9 @@ function App() {
             <Routes>
                 <Route path="/settings" element={<Settings/>}>
                     <Route index element={<Navigate to="/settings/theme"/>} />
-
                     <Route path="/settings/account" element={<AccountSection/>} />
                     <Route path="/settings/theme" element={<BoardAndPiecesSection/>} />
-                    <Route path="/settings/bugs" element={<BugReportingSection/>} />
+                    <Route path="/settings/pieces" element={<PiecesSection/>} />
                 </Route>
             </Routes>
         </BrowserRouter>

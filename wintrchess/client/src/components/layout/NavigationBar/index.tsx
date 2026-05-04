@@ -17,11 +17,11 @@ import iconInterfaceAccount from "@assets/img/interface/account.svg";
 import iconIconsSettings from "@assets/img/icons/settings.png";
 
 function NavigationBar() {
-    const { t } = useTranslation("common"); 
+    const { t } = useTranslation("common");
 
     const { profile, status } = useAuthedProfile();
 
-    const [ sidebarOpen, setSidebarOpen ] = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
 
     async function signOut() {
         await authClient.signOut();
@@ -41,9 +41,7 @@ function NavigationBar() {
         </div>
 
         <div className={styles.section}>
-            {status == "pending" && <span>
-                {t("loading")}
-            </span>}
+            {status == "pending" && <span>{t("loading")}</span>}
 
             {status == "success" && <HoverDropdown
                 dropdownClassName={styles.profileMenu}
@@ -62,35 +60,17 @@ function NavigationBar() {
                     }
                 ]}
             >
-                <span className={styles.profileUsername}>
-                    {profile.username}
-                </span>
-
-                <img
-                    className={styles.profileIcon}
-                    src={iconInterfaceAccount}
-                />
+                <span className={styles.profileUsername}>{profile.username}</span>
+                <img className={styles.profileIcon} src={iconInterfaceAccount} />
             </HoverDropdown>}
 
-            {status == "error" && <>
-                <a href="/signin">
-                    <Button
-                        className={styles.signIn}
-                        icon={iconInterfaceSignin}
-                        iconSize="28px"
-                    >
-                        {t("navigationBar.signIn")}
-                    </Button>
-                </a>
-
-                <a href="/settings">
-                    <Button
-                        className={styles.settings}
-                        icon={iconIconsSettings}
-                        iconSize="28px"
-                    />
-                </a>
-            </>}
+            {status == "error" && <a href="/settings">
+                <Button
+                    className={styles.settings}
+                    icon={iconIconsSettings}
+                    iconSize="28px"
+                />
+            </a>}
         </div>
 
         {sidebarOpen && <BlurBackground

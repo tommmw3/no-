@@ -33,6 +33,23 @@
     color: white;
 }
 
+.backButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--ui-shade-4);
+    cursor: pointer;
+    color: white;
+    transition: background-color 0.15s;
+}
+
+.backButton:hover {
+    background-color: var(--ui-shade-5);
+}
+
 .settingsContainer {
     display: flex;
     gap: 20px;

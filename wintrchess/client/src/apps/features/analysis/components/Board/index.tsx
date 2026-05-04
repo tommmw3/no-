@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Chessboard } from "react-chessboard";
+import { CustomPieces } from "react-chessboard/dist/chessboard/types";
 import { Piece, Square } from "react-chessboard/dist/chessboard/types";
 import { Chess, Move, PieceSymbol } from "chess.js";
 
@@ -17,6 +18,31 @@ import BoardProps from "./BoardProps";
 import * as styles from "./Board.module.css";
 
 type ClickMove = Pick<Move, "from" | "to">;
+
+const PIECE_CODES = [
+    "wP", "wN", "wB", "wR", "wQ", "wK",
+    "bP", "bN", "bB", "bR", "bQ", "bK"
+] as const;
+
+function buildCustomPieces(pieceSet: string): CustomPieces {
+    const pieces: CustomPieces = {};
+    for (const code of PIECE_CODES) {
+        const pCode = code;
+        (pieces as Record<string, unknown>)[pCode] = ({ squareWidth }: { squareWidth: number }) => (
+            <img
+                src={`/img/pieces/${pieceSet}/${pCode}.png`}
+                width={squareWidth}
+                height={squareWidth}
+                style={{ objectFit: "contain" }}
+                draggable={false}
+                onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).style.display = "none";
+                }}
+            />
+        );
+    }
+    return pieces;
+}
 
 function getPieceType(piece: Piece) {
     return piece.at(1)?.toLowerCase() as PieceSymbol;
@@ -43,6 +69,10 @@ function Board({
     const squareRenderer = useMemo(() => (
         createSquareRenderer(node, enableClassifications)
     ), [node, enableClassifications]);
+
+    const customPieces = useMemo(() => (
+        theme?.pieceSet ? buildCustomPieces(theme.pieceSet) : undefined
+    ), [theme?.pieceSet]);
 
     const [ heldPromotion, setHeldPromotion ] = useState<ClickMove>();
 
@@ -157,6 +187,7 @@ function Board({
                         ? { backgroundColor: theme.darkSquareColour }
                         : undefined
                     }
+                    customPieces={customPieces}
                     animationDuration={165}
                     showPromotionDialog={!!heldPromotion}
                     promotionToSquare={heldPromotion?.to}

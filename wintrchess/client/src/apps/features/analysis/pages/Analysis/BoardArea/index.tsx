@@ -65,7 +65,8 @@ function BoardArea() {
         blackProfile={analysisGame.players.black}
         theme={{
             lightSquareColour: theme.board.lightSquareColour,
-            darkSquareColour: theme.board.darkSquareColour
+            darkSquareColour: theme.board.darkSquareColour,
+            pieceSet: theme.piece || undefined
         }}
         node={currentStateTreeNode}
         flipped={boardFlipped}

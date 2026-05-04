@@ -5,14 +5,14 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { useAuthedProfile } from "@/hooks/api/useProfile";
 import LoadingPlaceholder from "@/components/layout/LoadingPlaceholder";
 import CategoryTab from "@/apps/settings/components/CategoryTab";
-import { manageDataConsent } from "@/lib/consent";
 
 import * as styles from "./Settings.module.css";
 
 import iconIconsSettings from "@assets/img/icons/settings.png";
+import iconBack from "@assets/img/interface/back.svg";
 
 function Settings() {
-    const { t } = useTranslation(["settings", "common", "helpCenter"]);
+    const { t } = useTranslation(["settings", "common"]);
 
     const navigate = useNavigate();
 
@@ -20,8 +20,15 @@ function Settings() {
 
     return <div className={styles.wrapper}>
         <div className={styles.titleContainer}>
-            <img src={iconIconsSettings} />
+            <button
+                className={styles.backButton}
+                onClick={() => { window.location.href = "/analysis"; }}
+                title="Back to Analysis"
+            >
+                <img src={iconBack} height={22} />
+            </button>
 
+            <img src={iconIconsSettings} />
             <span>{t("settings", { ns: "common" })}</span>
         </div>
 
@@ -48,22 +55,10 @@ function Settings() {
                 </CategoryTab>
 
                 <CategoryTab
-                    active={location.pathname.includes("/settings/bugs")}
-                    onClick={() => navigate("/settings/bugs")}
+                    active={location.pathname.includes("/settings/pieces")}
+                    onClick={() => navigate("/settings/pieces")}
                 >
-                    {t("bugReporting.title")}
-                </CategoryTab>
-
-                <hr className={styles.separator} />
-
-                <CategoryTab onClick={manageDataConsent}>
-                    {t("privacy")}
-                </CategoryTab>
-
-                <CategoryTab onClick={() => {
-                    location.href = "/help";
-                }}>
-                    {t("title", { ns: "helpCenter" })}
+                    {t("pieces.title", { ns: "settings", defaultValue: "Pieces" })}
                 </CategoryTab>
             </div>
         </div>

@@ -13,7 +13,11 @@ enum Collection {
 
     // Global
     NEWS_ARTICLES = "news",
-    ANNOUNCEMENT = "announcement"
+    ANNOUNCEMENT = "announcement",
+
+    // Databases
+    DATABASES = "databases",
+    DATABASE_GAMES = "databaseGames"
 }
 
 export default Collection;

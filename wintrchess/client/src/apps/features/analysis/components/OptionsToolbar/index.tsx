@@ -17,8 +17,11 @@ import { useAuthedProfile } from "@/hooks/api/useProfile";
 import Button from "@/components/common/Button";
 import SettingsDialog from "../SettingsDialog";
 import ShareDialog from "../ShareDialog";
+import DatabaseDialog from "../DatabaseDialog";
 import displayToast from "@/lib/toast";
 import { archiveGame } from "@/lib/gameArchive";
+import parsePgn from "@/lib/games/pgn";
+import parseStateTree from "shared/lib/stateTree/parse";
 
 import * as styles from "./OptionsToolbar.module.css";
 
@@ -27,6 +30,7 @@ import iconFlip from "@assets/img/interface/flip.svg";
 import iconSettings from "@assets/img/interface/settings.svg";
 import iconShare from "@assets/img/interface/share.svg";
 import iconSave from "@assets/img/interface/save.svg";
+import iconAdd from "@assets/img/interface/add.svg";
 
 function OptionsToolbar() {
     const { t } = useTranslation(["analysis", "common"]);
@@ -67,6 +71,7 @@ function OptionsToolbar() {
 
     const [ settingsOpen, setSettingsOpen ] = useState(false);
     const [ shareOpen, setShareOpen ] = useState(false);
+    const [ databaseOpen, setDatabaseOpen ] = useState(false);
 
     const [ archiveStatus, setArchiveStatus ] = useState<FetchStatus>("idle");
 
@@ -76,13 +81,11 @@ function OptionsToolbar() {
             ["game"]
         ));
 
-        // Abort any ongoing evaluations or analyses
         evaluationController?.abort();
 
         setAnalysisStatus(AnalysisStatus.INACTIVE);
         setAnalysisError();
 
-        // Reset analysis game & evaluation bar
         const freshAnalysisGame = cloneDeep(defaultAnalysedGame);
 
         setGameAnalysisOpen(false);
@@ -123,6 +126,24 @@ function OptionsToolbar() {
             theme: "success",
             autoClose: 10
         });
+    }
+
+    function handleLoadPgn(pgn: string) {
+        try {
+            const game = parsePgn(pgn);
+            const analysisGame = {
+                ...game,
+                stateTree: parseStateTree(game)
+            };
+
+            setAnalysisGame(analysisGame);
+            setCurrentStateTreeNode(analysisGame.stateTree);
+            setGameAnalysisOpen(true);
+
+            displayToast({ message: "Game loaded from database", theme: "success", autoClose: 3 });
+        } catch {
+            displayToast({ message: "Failed to load game", theme: "error" });
+        }
     }
 
     return <>
@@ -183,6 +204,20 @@ function OptionsToolbar() {
                 delayShow={500}
             />
 
+            <Button
+                className={styles.optionButton}
+                icon={iconAdd}
+                iconSize={"28px"}
+                tooltipId={"options-toolbar-database"}
+                onClick={() => setDatabaseOpen(true)}
+            />
+
+            <Tooltip
+                id="options-toolbar-database"
+                content={"Database Browser"}
+                delayShow={500}
+            />
+
             {(gameAnalysisOpen && profileStatus == "success") && <Button
                 className={styles.optionButton}
                 icon={iconSave}
@@ -207,6 +242,11 @@ function OptionsToolbar() {
             game={analysisGame}
             currentNode={currentStateTreeNode}
             onClose={() => setShareOpen(false)}
+        />}
+
+        {databaseOpen && <DatabaseDialog
+            onClose={() => setDatabaseOpen(false)}
+            onLoadPgn={handleLoadPgn}
         />}
     </>;
 }
