@@ -18,3 +18,26 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[[ports]]
+localPort = 8080
+externalPort = 8080
+
+[[ports]]
+localPort = 8081
+externalPort = 80
+
+[[ports]]
+localPort = 20069
+externalPort = 3000
+
+[nix]
+channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+WINTRCHESS_ORIGIN = "https://50a49ddc-afc1-480a-ae6e-bd095624eef4-00-2g8faitnxit7a.sisko.replit.dev"
+WINTRCHESS_NODE_ENV = "development"
+ORIGIN = "https://50a49ddc-afc1-480a-ae6e-bd095624eef4-00-2g8faitnxit7a.sisko.replit.dev"
+NODE_ENV = "development"

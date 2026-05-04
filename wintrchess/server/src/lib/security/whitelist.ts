@@ -6,6 +6,9 @@ dotenv.config();
 
 const whitelistedHostnames = [
     /^(.+\.)?wintrchess\.com$/,
+    /^(.+\.)?replit\.dev$/,
+    /^(.+\.)?repl\.co$/,
+    /^(.+\.)?replit\.app$/,
     ...(process.env.NODE_ENV == "development"
         ? [/localhost/] : []
     )
