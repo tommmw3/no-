@@ -15,15 +15,15 @@ import * as styles from "../SettingsDialog.module.css";
 
 const engineVersionOptions = [
     {
-        label: "Stockfish 17 (68 MB)",
-        value: EngineVersion.STOCKFISH_17
-    },
-    {
-        label: "Stockfish 17 Lite (Recommended)",
+        label: "Stockfish 17 Lite — Recommended",
         value: EngineVersion.STOCKFISH_17_LITE
     },
     {
-        label: "Stockfish 17 (Compatibility)",
+        label: "Stockfish 17 Full (68 MB)",
+        value: EngineVersion.STOCKFISH_17
+    },
+    {
+        label: "Stockfish 17 ASM — Legacy / Fallback",
         value: EngineVersion.STOCKFISH_17_ASM
     }
 ];
@@ -92,7 +92,7 @@ function EngineOptionsArea() {
                         return draft;
                     });
                 }}
-                dropdownStyle={{ width: "180px" }}
+                dropdownStyle={{ width: "220px" }}
             />
         </div>
 
@@ -116,6 +116,34 @@ function EngineOptionsArea() {
                     setSettings(draft => {
                         draft.analysis.engine.depth = floor(
                             clamp(value, 10, 99)
+                        );
+                        return draft;
+                    })
+                )}
+                style={{ width: "180px" }}
+            />
+        </div>
+
+        <div className={styles.setting}>
+            <span data-tooltip-id="settings-engine-threads">
+                {t("settings.engine.threads")}
+            </span>
+
+            <Tooltip
+                id="settings-engine-threads"
+                content={t("settings.engine.descriptions.threads")}
+                delayShow={500}
+                className={styles.settingDescription}
+            />
+
+            <NumberSetting
+                min={1}
+                max={navigator.hardwareConcurrency || 8}
+                defaultValue={settings.analysis.engine.threads}
+                onChange={value => (
+                    setSettings(draft => {
+                        draft.analysis.engine.threads = floor(
+                            clamp(value, 1, navigator.hardwareConcurrency || 8)
                         );
                         return draft;
                     })
@@ -227,7 +255,7 @@ function EngineOptionsArea() {
                         return draft;
                     });
                 }}
-                dropdownStyle={{ width: "180px" }}
+                dropdownStyle={{ width: "220px" }}
             />
         </div>
     </>;

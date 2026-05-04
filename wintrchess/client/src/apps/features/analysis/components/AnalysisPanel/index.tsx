@@ -1,9 +1,14 @@
 import React, { lazy } from "react";
 import { useTranslation } from "react-i18next";
+import { useShallow } from "zustand/react/shallow";
+
+import parsePgn from "@/lib/games/pgn";
+import parseStateTree from "shared/lib/stateTree/parse";
+import displayToast from "@/lib/toast";
 
 import AnalysisTab from "@analysis/constants/AnalysisTab";
 import useSettingsStore from "@/stores/SettingsStore";
-import useAnalysisGameStore from "@analysis/stores/AnalysisGameStore";
+import { useAnalysisGameStore } from "@analysis/stores/AnalysisGameStore";
 import useAnalysisBoardStore from "@analysis/stores/AnalysisBoardStore";
 import useAnalysisTabStore from "@analysis/stores/AnalysisTabStore";
 import ClassifiedMoveCard from "@analysis/components/report/ClassifiedMoveCard";
@@ -12,10 +17,10 @@ import StateTreeTraverser from "@/components/chess/StateTreeTraverser";
 import TabBar from "./TabBar";
 import AnalysisProgress from "./AnalysisProgress";
 import RealtimeEngineArea from "./RealtimeEngineArea";
-
 import GameSelection from "./GameSelection";
 import GameReport from "./GameReport";
 import GameAnalysis from "./GameAnalysis";
+import DatabasePanel from "./DatabasePanel";
 
 import AnalysisPanelProps from "./AnalysisPanelProps";
 import * as styles from "./AnalysisPanel.module.css";
@@ -30,15 +35,52 @@ function AnalysisPanel({
 
     const settings = useSettingsStore(state => state.settings.analysis);
 
-    const gameAnalysisOpen = useAnalysisGameStore(
-        state => state.gameAnalysisOpen
+    const { setAnalysisGame, setGameAnalysisOpen, gameAnalysisOpen } = useAnalysisGameStore(
+        useShallow(state => ({
+            setAnalysisGame: state.setAnalysisGame,
+            setGameAnalysisOpen: state.setGameAnalysisOpen,
+            gameAnalysisOpen: state.gameAnalysisOpen
+        }))
     );
 
-    const currentNode = useAnalysisBoardStore(
-        state => state.currentStateTreeNode
+    const { currentStateTreeNode, setCurrentStateTreeNode } = useAnalysisBoardStore(
+        useShallow(state => ({
+            currentStateTreeNode: state.currentStateTreeNode,
+            setCurrentStateTreeNode: state.setCurrentStateTreeNode
+        }))
     );
 
     const { activeTab } = useAnalysisTabStore();
+
+    function handleLoadPgn(pgn: string) {
+        try {
+            const game = parsePgn(pgn);
+            const analysisGame = {
+                ...game,
+                stateTree: parseStateTree(game)
+            };
+
+            setAnalysisGame(analysisGame);
+            setCurrentStateTreeNode(analysisGame.stateTree);
+            setGameAnalysisOpen(true);
+
+            displayToast({ message: "Game loaded from database", theme: "success", autoClose: 3 });
+        } catch {
+            displayToast({ message: "Failed to load game", theme: "error" });
+        }
+    }
+
+    function renderTabContent() {
+        if (!gameAnalysisOpen) {
+            return <GameSelection/>;
+        }
+
+        if (activeTab === AnalysisTab.REPORT) return <GameReport/>;
+        if (activeTab === AnalysisTab.ANALYSIS) return <GameAnalysis/>;
+        if (activeTab === AnalysisTab.DATABASE) return <DatabasePanel onLoadPgn={handleLoadPgn}/>;
+
+        return <GameReport/>;
+    }
     
     return <div
         className={`${styles.wrapper} ${className}`}
@@ -55,27 +97,22 @@ function AnalysisPanel({
 
             <AnalysisProgress/>
 
-            {(gameAnalysisOpen && settings.engine.enabled)
+            {(gameAnalysisOpen && settings.engine.enabled && activeTab !== AnalysisTab.DATABASE)
                 && <RealtimeEngineArea/>
             }
 
             {gameAnalysisOpen
-                && currentNode.state.move
+                && currentStateTreeNode.state.move
                 && !settings.classifications.hide
+                && activeTab !== AnalysisTab.DATABASE
                 && (
                     settings.engine.enabled
-                    || currentNode.state.classification
+                    || currentStateTreeNode.state.classification
                 )
                 && <ClassifiedMoveCard/>
             }
 
-            {gameAnalysisOpen
-                ? (activeTab == AnalysisTab.REPORT
-                    ? <GameReport/>
-                    : <GameAnalysis/>
-                )
-                : <GameSelection/>
-            }
+            {renderTabContent()}
         </div>
 
         <div className={styles.traverserContainer}>

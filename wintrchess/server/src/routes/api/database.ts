@@ -3,9 +3,10 @@ import { StatusCodes } from "http-status-codes";
 import fs from "fs";
 import path from "path";
 import readline from "readline";
+import zlib from "zlib";
 import { fileURLToPath } from "url";
 import { randomUUID } from "crypto";
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 import Collection from "@/constants/Collection";
 
@@ -80,7 +81,7 @@ router.get("/api/database/:id/games", async (req, res) => {
         ]);
 
         res.json({ games, total, skip, limit });
-    } catch (err) {
+    } catch {
         res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR);
     }
 });
@@ -113,47 +114,210 @@ router.delete("/api/database/:id", async (req, res) => {
     }
 });
 
+/**
+ * Detect file format from magic bytes and filename, then route to the right
+ * parser. Supported: .pgn (plain text), .pgn.gz / .gz (gzip), .zip / .cbv
+ * (ZIP archive — extracts any .pgn files found inside).
+ */
 router.post("/api/database/upload", async (req, res) => {
     const filename = (req.headers["x-filename"] as string) || "database.pgn";
-    const dbName = ((req.headers["x-dbname"] as string) || filename.replace(/\.pgn$/i, "")).slice(0, 100);
+    const dbName = (
+        (req.headers["x-dbname"] as string) || filename
+    )
+        .replace(/\.(pgn\.gz|pgn|gz|zip|cbv)$/i, "")
+        .slice(0, 100);
+
     const tempId = randomUUID();
-    const tempPath = path.join(uploadsDir, `${tempId}.pgn`);
+    const tempRaw = path.join(uploadsDir, `${tempId}.raw`);
 
     fs.mkdirSync(uploadsDir, { recursive: true });
 
-    const writeStream = fs.createWriteStream(tempPath);
-
+    const writeStream = fs.createWriteStream(tempRaw);
     req.pipe(writeStream);
 
     req.on("error", () => {
         writeStream.destroy();
-        try { fs.unlinkSync(tempPath); } catch {}
+        try { fs.unlinkSync(tempRaw); } catch {}
         if (!res.headersSent) res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
     writeStream.on("error", () => {
-        try { fs.unlinkSync(tempPath); } catch {}
+        try { fs.unlinkSync(tempRaw); } catch {}
         if (!res.headersSent) res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
     writeStream.on("finish", async () => {
         try {
+            const pgnPath = await extractToPgn(tempRaw, filename, tempId);
+
+            if (!pgnPath) {
+                try { fs.unlinkSync(tempRaw); } catch {}
+                return res.status(StatusCodes.UNPROCESSABLE_ENTITY).json({
+                    error: "Unsupported format or no PGN content found. " +
+                           "Please export your database as PGN from ChessBase or another tool."
+                });
+            }
+
             const dbDoc = await DbModel.create({ name: dbName, filename });
             const dbId = dbDoc._id;
 
-            const gameCount = await streamParsePgn(tempPath, dbId.toString());
+            const gameCount = await streamParsePgn(pgnPath, dbId.toString());
 
             await DbModel.updateOne({ _id: dbId }, { gameCount });
 
-            try { fs.unlinkSync(tempPath); } catch {}
+            try { fs.unlinkSync(tempRaw); } catch {}
+            try { if (pgnPath !== tempRaw) fs.unlinkSync(pgnPath); } catch {}
 
             res.json({ success: true, id: dbId.toString(), gameCount });
-        } catch (err) {
-            try { fs.unlinkSync(tempPath); } catch {}
+        } catch {
+            try { fs.unlinkSync(tempRaw); } catch {}
             if (!res.headersSent) res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR);
         }
     });
 });
+
+/**
+ * Read the first 4 bytes (magic bytes) to detect format.
+ * Returns the format string or "unknown".
+ */
+async function detectFormat(filePath: string, filename: string): Promise<"pgn" | "gzip" | "zip" | "unknown"> {
+    const nameLower = filename.toLowerCase();
+
+    // Read magic bytes
+    let magic: Buffer;
+    try {
+        const fd = fs.openSync(filePath, "r");
+        magic = Buffer.alloc(4);
+        fs.readSync(fd, magic, 0, 4, 0);
+        fs.closeSync(fd);
+    } catch {
+        return "unknown";
+    }
+
+    // ZIP magic: PK\x03\x04
+    if (magic[0] === 0x50 && magic[1] === 0x4B && magic[2] === 0x03 && magic[3] === 0x04) {
+        return "zip";
+    }
+
+    // Gzip magic: \x1f\x8b
+    if (magic[0] === 0x1F && magic[1] === 0x8B) {
+        return "gzip";
+    }
+
+    // If content starts with [ or whitespace, treat as PGN text
+    if (magic[0] === 0x5B || magic[0] === 0x0A || magic[0] === 0x0D || magic[0] === 0x20) {
+        return "pgn";
+    }
+
+    // Fallback: use extension
+    if (nameLower.endsWith(".pgn")) return "pgn";
+    if (nameLower.endsWith(".gz")) return "gzip";
+    if (nameLower.endsWith(".zip") || nameLower.endsWith(".cbv")) return "zip";
+
+    // Last resort: assume PGN
+    return "pgn";
+}
+
+/**
+ * Extract raw uploaded file to a PGN temp file. Returns path to PGN file
+ * or null if extraction failed / no PGN content found.
+ */
+async function extractToPgn(rawPath: string, filename: string, tempId: string): Promise<string | null> {
+    const format = await detectFormat(rawPath, filename);
+
+    if (format === "pgn") {
+        return rawPath;
+    }
+
+    if (format === "gzip") {
+        const pgnPath = path.join(uploadsDir, `${tempId}.pgn`);
+        await decompressGzip(rawPath, pgnPath);
+        return pgnPath;
+    }
+
+    if (format === "zip") {
+        const pgnPath = await extractPgnFromZip(rawPath, tempId);
+        return pgnPath;
+    }
+
+    return null;
+}
+
+function decompressGzip(inputPath: string, outputPath: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+        const src = fs.createReadStream(inputPath);
+        const gunzip = zlib.createGunzip();
+        const dest = fs.createWriteStream(outputPath);
+
+        src.pipe(gunzip).pipe(dest);
+        dest.on("finish", resolve);
+        dest.on("error", reject);
+        gunzip.on("error", reject);
+        src.on("error", reject);
+    });
+}
+
+/**
+ * Minimal ZIP reader: finds and extracts .pgn files from a ZIP archive.
+ * ZIP end-of-central-directory record starts at offset -22 from EOF.
+ * This implementation handles common ZIP files without zip64 extensions.
+ */
+async function extractPgnFromZip(zipPath: string, tempId: string): Promise<string | null> {
+    try {
+        const buf = fs.readFileSync(zipPath);
+        const sig = Buffer.from([0x50, 0x4B, 0x03, 0x04]);
+
+        // Walk through local file headers to find .pgn entries
+        const pgnChunks: Buffer[] = [];
+        let offset = 0;
+
+        while (offset + 30 < buf.length) {
+            if (buf[offset] !== 0x50 || buf[offset + 1] !== 0x4B ||
+                buf[offset + 2] !== 0x03 || buf[offset + 3] !== 0x04) {
+                offset++;
+                continue;
+            }
+
+            const compression = buf.readUInt16LE(offset + 8);
+            const compressedSize = buf.readUInt32LE(offset + 18);
+            const uncompressedSize = buf.readUInt32LE(offset + 22);
+            const filenameLen = buf.readUInt16LE(offset + 26);
+            const extraLen = buf.readUInt16LE(offset + 28);
+            const entryFilename = buf.slice(offset + 30, offset + 30 + filenameLen).toString("utf8");
+            const dataOffset = offset + 30 + filenameLen + extraLen;
+
+            if (entryFilename.toLowerCase().endsWith(".pgn") && compressedSize > 0) {
+                const compressed = buf.slice(dataOffset, dataOffset + compressedSize);
+
+                if (compression === 0) {
+                    // Stored (no compression)
+                    pgnChunks.push(compressed);
+                } else if (compression === 8) {
+                    // Deflate
+                    try {
+                        const inflated = zlib.inflateRawSync(compressed);
+                        pgnChunks.push(inflated);
+                    } catch {
+                        // skip this entry
+                    }
+                }
+            }
+
+            offset = dataOffset + compressedSize;
+        }
+
+        if (pgnChunks.length === 0) {
+            return null;
+        }
+
+        const pgnPath = path.join(uploadsDir, `${tempId}.pgn`);
+        const combined = Buffer.concat(pgnChunks);
+        fs.writeFileSync(pgnPath, combined);
+        return pgnPath;
+    } catch {
+        return null;
+    }
+}
 
 async function streamParsePgn(filePath: string, dbId: string): Promise<number> {
     return new Promise((resolve, reject) => {

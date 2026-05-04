@@ -7,6 +7,7 @@ import AccuraciesCard from "@analysis/components/report/AccuraciesCard";
 import ClassificationCountCard from "@analysis/components/report/ClassificationCountCard";
 
 import EvaluationGraphArea from "./EvaluationGraphArea";
+import MovesFeedbackList from "./MovesFeedbackList";
 
 function GameReport() {
     const analysisGame = useAnalysisGameStore(state => state.analysisGame);
@@ -14,13 +15,15 @@ function GameReport() {
     useAnalysisBoardStore(state => state.currentStateTreeNodeUpdate);
 
     const accuracies = getGameAccuracy(analysisGame.stateTree);
-    
+
     return <>
         <EvaluationGraphArea/>
 
         <AccuraciesCard accuracies={accuracies} />
 
         <ClassificationCountCard analysisGame={analysisGame} />
+
+        <MovesFeedbackList />
     </>;
 }
 

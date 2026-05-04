@@ -1,0 +1,105 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--ui-shade-4);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background-color: var(--ui-shade-5);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #aaa;
+    border-bottom: 1px solid var(--ui-shade-3);
+}
+
+.headerNum {
+    width: 30px;
+    flex-shrink: 0;
+}
+
+.headerSide {
+    flex: 1;
+    text-align: center;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 0.82rem;
+    transition: background 0.1s;
+}
+
+.row:last-child {
+    border-bottom: none;
+}
+
+.moveNum {
+    width: 30px;
+    flex-shrink: 0;
+    color: #666;
+    font-size: 0.78rem;
+}
+
+.moveCell {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 5px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+.moveCell:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+.moveCellActive {
+    background: rgba(255,255,255,0.12);
+}
+
+.moveCell + .moveCell {
+    margin-left: 4px;
+}
+
+.classifIcon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.moveSan {
+    font-weight: 500;
+    color: #ddd;
+    font-family: monospace;
+    font-size: 0.88rem;
+}
+
+.moveEval {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: #888;
+    flex-shrink: 0;
+}
+
+.emptyCell {
+    flex: 1;
+}
+
+.title {
+    padding: 8px 12px 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #999;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}

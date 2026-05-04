@@ -122,9 +122,14 @@ function DatabaseDialog({ onClose, onLoadPgn }: DatabaseDialogProps) {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const ext = file.name.split(".").pop()?.toLowerCase();
-        if (ext !== "pgn") {
-            alert("Only .pgn files are accepted.");
+        const nameLower = file.name.toLowerCase();
+        const accepted = nameLower.endsWith(".pgn")
+            || nameLower.endsWith(".gz")
+            || nameLower.endsWith(".zip")
+            || nameLower.endsWith(".cbv");
+
+        if (!accepted) {
+            alert("Accepted formats: .pgn, .pgn.gz, .zip, .cbv");
             return;
         }
 
@@ -137,13 +142,15 @@ function DatabaseDialog({ onClose, onLoadPgn }: DatabaseDialogProps) {
                 headers: {
                     "Content-Type": "application/octet-stream",
                     "X-Filename": file.name,
-                    "X-Dbname": file.name.replace(/\.pgn$/i, "")
+                    "X-Dbname": file.name
+                        .replace(/\.(pgn\.gz|pgn|gz|zip|cbv)$/i, "")
                 },
                 body: file
             });
 
             if (!res.ok) {
-                setUploadProgress("Upload failed. Please try again.");
+                const errData = await res.json().catch(() => ({}));
+                setUploadProgress(errData.error || "Upload failed. Please try again.");
                 return;
             }
 
@@ -186,14 +193,14 @@ function DatabaseDialog({ onClose, onLoadPgn }: DatabaseDialogProps) {
                             disabled={uploading}
                             onClick={() => fileInputRef.current?.click()}
                         >
-                            {uploading ? "Uploading…" : "Import PGN"}
+                            {uploading ? "Uploading…" : "Import"}
                         </Button>
                     </div>
 
                     <input
                         ref={fileInputRef}
                         type="file"
-                        accept=".pgn"
+                        accept=".pgn,.gz,.zip,.cbv"
                         style={{ display: "none" }}
                         onChange={onFileSelected}
                     />
@@ -204,7 +211,7 @@ function DatabaseDialog({ onClose, onLoadPgn }: DatabaseDialogProps) {
 
                     {databases.length === 0 && !uploading && (
                         <div className={styles.empty}>
-                            No databases yet. Import a PGN file to get started.
+                            No databases yet. Import a PGN, ZIP, or CBV file.
                         </div>
                     )}
 

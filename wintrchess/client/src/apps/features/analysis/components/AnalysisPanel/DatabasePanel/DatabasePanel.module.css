@@ -1,0 +1,184 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    min-height: 400px;
+}
+
+.topBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.dbSelect {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-shade-5);
+    background: var(--ui-shade-4);
+    color: white;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+}
+
+.dbSelect option {
+    background: var(--ui-shade-3);
+}
+
+.importBtn {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    gap: 4px;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.uploadProgress {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    color: #ccc;
+    flex-shrink: 0;
+}
+
+.searchBar {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.searchInput {
+    flex: 1;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-shade-5);
+    background: var(--ui-shade-4);
+    color: white;
+    font-size: 0.85rem;
+    outline: none;
+}
+
+.searchInput:focus {
+    border-color: var(--ui-blue);
+}
+
+.searchBtn, .clearBtn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    background: var(--ui-shade-5);
+    color: white;
+}
+
+.searchBtn:hover, .clearBtn:hover {
+    background: var(--ui-shade-6);
+}
+
+.gamesHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: #999;
+    flex-shrink: 0;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: #ccc;
+}
+
+.pageBtn {
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: none;
+    background: var(--ui-shade-4);
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.pageBtn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.gamesList {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.gameRow {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.1s;
+    border: 1px solid transparent;
+}
+
+.gameRow:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: var(--ui-shade-4);
+}
+
+.gamePlayers {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: #ddd;
+}
+
+.gameMeta {
+    font-size: 0.75rem;
+    color: #888;
+}
+
+.empty {
+    color: #777;
+    font-size: 0.85rem;
+    padding: 20px 0;
+    text-align: center;
+}
+
+.manageRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.dbName {
+    font-size: 0.82rem;
+    color: #aaa;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.deleteBtn {
+    padding: 3px 6px;
+    font-size: 0.78rem;
+    background: transparent;
+    opacity: 0.5;
+}
+
+.deleteBtn:hover {
+    opacity: 1;
+}
