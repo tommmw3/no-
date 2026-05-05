@@ -1,0 +1,226 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 4px;
+    overflow-y: auto;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--ui-shade-3);
+    border: 1px solid var(--ui-shade-4);
+}
+
+.sectionTitle {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #aaa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fenBox {
+    padding: 7px 10px;
+    background: var(--ui-shade-4);
+    border-radius: 6px;
+    word-break: break-all;
+}
+
+.fenText {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    color: #ccc;
+}
+
+.toolRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.toolBtn {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: none;
+    background: var(--ui-shade-5);
+    color: white;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.15s;
+}
+
+.toolBtn:hover {
+    background: var(--ui-shade-6);
+}
+
+.toolBtnRed {
+    composes: toolBtn;
+    background: rgba(220, 60, 60, 0.25);
+    border: 1px solid rgba(220, 60, 60, 0.4);
+    color: #ff8080;
+}
+
+.toolBtnRed:hover {
+    background: rgba(220, 60, 60, 0.4);
+}
+
+.toolBtnOrange {
+    composes: toolBtn;
+    background: rgba(220, 120, 30, 0.25);
+    border: 1px solid rgba(220, 120, 30, 0.4);
+    color: #ffb060;
+}
+
+.toolBtnOrange:hover {
+    background: rgba(220, 120, 30, 0.4);
+}
+
+.toolBtnGold {
+    composes: toolBtn;
+    background: rgba(180, 150, 10, 0.25);
+    border: 1px solid rgba(180, 150, 10, 0.4);
+    color: #f0d030;
+}
+
+.toolBtnGold:hover {
+    background: rgba(180, 150, 10, 0.4);
+}
+
+.toolBtnBlue {
+    composes: toolBtn;
+    background: rgba(70, 125, 232, 0.2);
+    border: 1px solid rgba(70, 125, 232, 0.4);
+    color: #7eb5ff;
+}
+
+.toolBtnBlue:hover {
+    background: rgba(70, 125, 232, 0.35);
+}
+
+.toolLink {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--ui-shade-5);
+    background: var(--ui-shade-4);
+    color: #88aaee;
+    cursor: pointer;
+    font-size: 0.8rem;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.toolLink:hover {
+    background: var(--ui-shade-5);
+    color: white;
+}
+
+.toolLinkGreen {
+    composes: toolLink;
+    background: rgba(40, 160, 80, 0.2);
+    border-color: rgba(40, 160, 80, 0.4);
+    color: #70d090;
+}
+
+.toolLinkGreen:hover {
+    background: rgba(40, 160, 80, 0.35);
+}
+
+.materialRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: #ccc;
+}
+
+.materialWhite {
+    color: #eee;
+}
+
+.materialBlack {
+    color: #aaa;
+}
+
+.materialSep {
+    color: #555;
+}
+
+.advantageWhite {
+    color: #a0e0a0;
+    font-weight: 700;
+    margin-left: 6px;
+}
+
+.advantageBlack {
+    color: #e0a0a0;
+    font-weight: 700;
+    margin-left: 6px;
+}
+
+.classSummary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.classCount {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    background: var(--ui-shade-4);
+    border-radius: 12px;
+    color: #bbb;
+}
+
+.hint {
+    font-size: 0.78rem;
+    color: #666;
+    font-style: italic;
+}
+
+.badge {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    background: rgba(40, 160, 80, 0.25);
+    color: #70d090;
+    border-radius: 10px;
+    text-transform: none;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.badgeGrey {
+    composes: badge;
+    background: var(--ui-shade-4);
+    color: #777;
+}
+
+.moveLine {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    color: #888;
+    padding: 4px 6px;
+    background: var(--ui-shade-4);
+    border-radius: 5px;
+    word-break: break-all;
+}
+
+.copyFeedback {
+    position: sticky;
+    top: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #70d090;
+    background: rgba(40, 160, 80, 0.15);
+    border-radius: 7px;
+    padding: 6px;
+    z-index: 10;
+}

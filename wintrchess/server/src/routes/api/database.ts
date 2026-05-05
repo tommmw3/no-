@@ -119,7 +119,10 @@ router.delete("/api/database/:id", async (req, res) => {
  * parser. Supported: .pgn (plain text), .pgn.gz / .gz (gzip), .zip / .cbv
  * (ZIP archive — extracts any .pgn files found inside).
  */
-router.post("/api/database/upload", async (req, res) => {
+const UPLOAD_MAX_BYTES = 512 * 1024 * 1024; // 512 MB
+const PROCESS_TIMEOUT_MS = 8 * 60 * 1000;  // 8 minutes
+
+router.post("/api/database/upload", (req, res) => {
     const filename = (req.headers["x-filename"] as string) || "database.pgn";
     const dbName = (
         (req.headers["x-dbname"] as string) || filename
@@ -132,30 +135,75 @@ router.post("/api/database/upload", async (req, res) => {
 
     fs.mkdirSync(uploadsDir, { recursive: true });
 
+    // Kick off a global processing timeout so the client never hangs forever
+    let responded = false;
+    function safeRespond(fn: () => void) {
+        if (!responded && !res.headersSent) {
+            responded = true;
+            fn();
+        }
+    }
+
+    const processTimer = setTimeout(() => {
+        cleanup();
+        safeRespond(() => res.status(StatusCodes.GATEWAY_TIMEOUT).json({
+            error: "Processing timed out. The file may be too large or corrupted. " +
+                   "Try splitting large databases into smaller PGN files."
+        }));
+    }, PROCESS_TIMEOUT_MS);
+
+    let bytesReceived = 0;
+    let aborted = false;
+
+    function cleanup() {
+        clearTimeout(processTimer);
+        try { fs.unlinkSync(tempRaw); } catch {}
+    }
+
+    req.on("data", (chunk: Buffer) => {
+        bytesReceived += chunk.length;
+        if (bytesReceived > UPLOAD_MAX_BYTES && !aborted) {
+            aborted = true;
+            req.destroy();
+            cleanup();
+            safeRespond(() => res.status(StatusCodes.REQUEST_TOO_LONG).json({
+                error: `File too large. Maximum upload size is ${Math.round(UPLOAD_MAX_BYTES / 1024 / 1024)} MB. ` +
+                       "Please split your database into smaller PGN files."
+            }));
+        }
+    });
+
     const writeStream = fs.createWriteStream(tempRaw);
     req.pipe(writeStream);
 
     req.on("error", () => {
+        if (aborted) return;
         writeStream.destroy();
-        try { fs.unlinkSync(tempRaw); } catch {}
-        if (!res.headersSent) res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR);
+        cleanup();
+        safeRespond(() => res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR));
     });
 
     writeStream.on("error", () => {
-        try { fs.unlinkSync(tempRaw); } catch {}
-        if (!res.headersSent) res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR);
+        cleanup();
+        safeRespond(() => res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR));
     });
 
     writeStream.on("finish", async () => {
+        if (aborted) return;
         try {
             const pgnPath = await extractToPgn(tempRaw, filename, tempId);
 
             if (!pgnPath) {
+                clearTimeout(processTimer);
                 try { fs.unlinkSync(tempRaw); } catch {}
-                return res.status(StatusCodes.UNPROCESSABLE_ENTITY).json({
-                    error: "Unsupported format or no PGN content found. " +
-                           "Please export your database as PGN from ChessBase or another tool."
-                });
+                safeRespond(() => res.status(StatusCodes.UNPROCESSABLE_ENTITY).json({
+                    error: filename.toLowerCase().endsWith(".cbv")
+                        ? "CBV files use ChessBase's proprietary binary format and cannot be read directly. " +
+                          "Please open the file in ChessBase and export it as PGN (File → Export → PGN), " +
+                          "then upload the .pgn file here."
+                        : "No PGN content found in this file. Supported formats: .pgn, .pgn.gz, .zip (containing .pgn files)."
+                }));
+                return;
             }
 
             const dbDoc = await DbModel.create({ name: dbName, filename });
@@ -165,13 +213,15 @@ router.post("/api/database/upload", async (req, res) => {
 
             await DbModel.updateOne({ _id: dbId }, { gameCount });
 
+            clearTimeout(processTimer);
             try { fs.unlinkSync(tempRaw); } catch {}
             try { if (pgnPath !== tempRaw) fs.unlinkSync(pgnPath); } catch {}
 
-            res.json({ success: true, id: dbId.toString(), gameCount });
-        } catch {
+            safeRespond(() => res.json({ success: true, id: dbId.toString(), gameCount }));
+        } catch (err) {
+            clearTimeout(processTimer);
             try { fs.unlinkSync(tempRaw); } catch {}
-            if (!res.headersSent) res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR);
+            safeRespond(() => res.sendStatus(StatusCodes.INTERNAL_SERVER_ERROR));
         }
     });
 });

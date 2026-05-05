@@ -21,6 +21,7 @@ import GameSelection from "./GameSelection";
 import GameReport from "./GameReport";
 import GameAnalysis from "./GameAnalysis";
 import DatabasePanel from "./DatabasePanel";
+import ToolsPanel from "./ToolsPanel";
 
 import AnalysisPanelProps from "./AnalysisPanelProps";
 import * as styles from "./AnalysisPanel.module.css";
@@ -78,6 +79,7 @@ function AnalysisPanel({
         if (activeTab === AnalysisTab.REPORT) return <GameReport/>;
         if (activeTab === AnalysisTab.ANALYSIS) return <GameAnalysis/>;
         if (activeTab === AnalysisTab.DATABASE) return <DatabasePanel onLoadPgn={handleLoadPgn}/>;
+        if (activeTab === AnalysisTab.TOOLS) return <ToolsPanel/>;
 
         return <GameReport/>;
     }
@@ -97,7 +99,9 @@ function AnalysisPanel({
 
             <AnalysisProgress/>
 
-            {(gameAnalysisOpen && settings.engine.enabled && activeTab !== AnalysisTab.DATABASE)
+            {(gameAnalysisOpen && settings.engine.enabled
+                && activeTab !== AnalysisTab.DATABASE
+                && activeTab !== AnalysisTab.TOOLS)
                 && <RealtimeEngineArea/>
             }
 
@@ -105,6 +109,7 @@ function AnalysisPanel({
                 && currentStateTreeNode.state.move
                 && !settings.classifications.hide
                 && activeTab !== AnalysisTab.DATABASE
+                && activeTab !== AnalysisTab.TOOLS
                 && (
                     settings.engine.enabled
                     || currentStateTreeNode.state.classification

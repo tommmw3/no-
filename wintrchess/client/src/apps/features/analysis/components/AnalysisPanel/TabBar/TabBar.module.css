@@ -10,10 +10,11 @@
 
 .button {
     margin-bottom: 3px;
-    width: 33.333%;
+    width: 25%;
 
     color: #777d85;
     box-shadow: 0 3px 0 #24262b;
+    font-size: 0.78rem;
 
     transform: translateY(0px);
     overflow-wrap: anywhere;
@@ -50,6 +51,12 @@
 }
 
 .databaseButton {
+    border-radius: 0;
+    border-left: 1px solid var(--ui-shade-4);
+    border-right: 1px solid var(--ui-shade-4);
+}
+
+.toolsButton {
     border-radius: 0 10px 10px 0;
     border-left: 1px solid var(--ui-shade-4);
 }

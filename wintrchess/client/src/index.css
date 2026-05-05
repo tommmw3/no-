@@ -1,4 +1,10 @@
 @font-face {
+    font-family: "Chess Sans";
+    src: url("../public/fonts/chess-sans.ttf");
+    font-weight: 700;
+}
+
+@font-face {
     font-family: "JetBrains Mono";
     src: url("../public/fonts/jetbrainsmono.ttf");
 }
@@ -35,7 +41,7 @@ body {
 }
 
 * {
-    font-family: "Noto Sans";
+    font-family: "Chess Sans", "Noto Sans", sans-serif;
 }
 
 ::-webkit-scrollbar {

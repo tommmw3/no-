@@ -5,15 +5,22 @@ import { range } from "lodash-es";
 
 import { EngineLine } from "shared/types/game/position/EngineLine";
 import { pickEngineLines } from "shared/types/game/position/EngineLine";
+import EngineVersion from "shared/constants/EngineVersion";
 import LogMessage from "@/components/common/LogMessage";
 import Engine from "@analysis/lib/engine";
-
+import CombinedEngine from "@analysis/lib/combinedEngine";
 import EngineLineInfo from "./EngineLine";
 import SkeletonLine from "./SkeletonLine";
 import RealtimeEngineProps from "./RealtimeEngineProps";
 import * as styles from "./RealtimeEngine.module.css";
 
 type Timeout = ReturnType<typeof setTimeout>;
+type AnyEngine = Engine | CombinedEngine;
+
+function createEngine(version: EngineVersion): AnyEngine {
+    if (version === EngineVersion.COMBINED) return new CombinedEngine();
+    return new Engine(version);
+}
 
 function RealtimeEngine({
     className,
@@ -30,7 +37,7 @@ function RealtimeEngine({
 
     const { t } = useTranslation("analysis");
 
-    const [ engine, setEngine ] = useState<Engine>();
+    const [ engine, setEngine ] = useState<AnyEngine>();
 
     const [
         realtimeEngineLines,
@@ -60,7 +67,7 @@ function RealtimeEngine({
     useEffect(() => {
         engine?.terminate();
 
-        const newEngine = new Engine(hydratedConfig.version);
+        const newEngine = createEngine(hydratedConfig.version);
         setEngine(newEngine);
 
         return () => newEngine.terminate();
@@ -170,6 +177,12 @@ function RealtimeEngine({
                 {displayedLines.at(0)?.depth || 0}
             </span>
         </span>
+
+        {hydratedConfig.version === EngineVersion.COMBINED && (
+            <span style={{ fontSize: "0.7em", color: "#b0aaff", fontStyle: "italic", marginLeft: 4 }}>
+                Combined Engine Active
+            </span>
+        )}
 
         {displayedLines.map((line, index) => <>
             <EngineLineInfo line={line} key={line.index} />

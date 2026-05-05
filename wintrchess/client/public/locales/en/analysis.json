@@ -113,7 +113,8 @@
     "analysisTabBar": {
         "report": "Game Review",
         "analysis": "Analysis",
-        "database": "Database"
+        "database": "Database",
+        "tools": "Tools"
     },
     "accuraciesCard": {
         "title": "Accuracies"

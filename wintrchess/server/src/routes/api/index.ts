@@ -6,6 +6,7 @@ import analyseRouter from "./analysis/analyse";
 import archiveRouter from "./analysis/archive";
 import piecesRouter from "./pieces";
 import databaseRouter from "./database";
+import enginesRouter from "./engines";
 
 const router = Router();
 
@@ -15,7 +16,8 @@ router.use("/api",
     analyseRouter,
     archiveRouter,
     piecesRouter,
-    databaseRouter
+    databaseRouter,
+    enginesRouter
 );
 
 export default router;

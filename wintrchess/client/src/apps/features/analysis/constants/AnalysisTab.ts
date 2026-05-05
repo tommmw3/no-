@@ -1,7 +1,8 @@
 enum AnalysisTab {
     REPORT,
     ANALYSIS,
-    DATABASE
+    DATABASE,
+    TOOLS
 }
 
 export default AnalysisTab;
