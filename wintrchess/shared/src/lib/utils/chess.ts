@@ -116,6 +116,10 @@ export function stringifyEvaluation(
         return roundedValue;
     }
 
+    if (evaluation.value === 0) {
+        return "";
+    }
+
     if (!forceSign) {
         return "M" + Math.abs(evaluation.value);
     }
@@ -126,7 +130,7 @@ export function stringifyEvaluation(
         return `-M${Math.abs(evaluation.value)}`;
     }
 
-    return "M0";
+    return "";
 }
 
 export function getCaptureSquare(move: Move) {

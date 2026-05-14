@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 import Button from "@/components/common/Button";
+import useAnalysisBoardStore from "@analysis/stores/AnalysisBoardStore";
 
 import * as styles from "./DatabasePanel.module.css";
 
@@ -24,13 +26,57 @@ interface Game {
     result: string;
 }
 
+interface LichessMove {
+    uci: string;
+    san: string;
+    white: number;
+    draws: number;
+    black: number;
+    averageRating: number;
+}
+
+interface LichessData {
+    white: number;
+    draws: number;
+    black: number;
+    moves: LichessMove[];
+}
+
 interface DatabasePanelProps {
     onLoadPgn: (pgn: string) => void;
 }
 
 const LIMIT = 30;
 
+function WinBar({ white, draws, black }: { white: number; draws: number; black: number }) {
+    const total = white + draws + black;
+    if (total === 0) return null;
+    const wp = Math.round((white / total) * 100);
+    const dp = Math.round((draws / total) * 100);
+    const bp = 100 - wp - dp;
+
+    return <div className={styles.winBar}>
+        <div className={styles.winSegW} style={{ width: `${wp}%` }}>
+            {wp >= 10 && <span>{wp}%</span>}
+        </div>
+        <div className={styles.winSegD} style={{ width: `${dp}%` }}>
+            {dp >= 10 && <span>{dp}%</span>}
+        </div>
+        <div className={styles.winSegB} style={{ width: `${bp}%` }}>
+            {bp >= 10 && <span>{bp}%</span>}
+        </div>
+    </div>;
+}
+
 function DatabasePanel({ onLoadPgn }: DatabasePanelProps) {
+    const { currentStateTreeNode } = useAnalysisBoardStore(
+        useShallow(state => ({ currentStateTreeNode: state.currentStateTreeNode }))
+    );
+
+    const [lichessData, setLichessData] = useState<LichessData | null>(null);
+    const [lichessLoading, setLichessLoading] = useState(false);
+    const lichessFetchId = useRef(0);
+
     const [databases, setDatabases] = useState<Database[]>([]);
     const [selectedDb, setSelectedDb] = useState<Database | null>(null);
     const [games, setGames] = useState<Game[]>([]);
@@ -42,6 +88,37 @@ function DatabasePanel({ onLoadPgn }: DatabasePanelProps) {
     const [uploadProgress, setUploadProgress] = useState<string | null>(null);
     const [loadingGames, setLoadingGames] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const currentFen = currentStateTreeNode?.state.fen;
+
+    useEffect(() => {
+        if (!currentFen) return;
+        const fetchId = ++lichessFetchId.current;
+        setLichessLoading(true);
+        setLichessData(null);
+
+        const params = new URLSearchParams({
+            fen: currentFen,
+            variant: "standard",
+            topGames: "0",
+            recentGames: "0",
+            speeds: "bullet,blitz,rapid,classical",
+            ratings: "2000,2200,2500"
+        });
+
+        fetch(`https://explorer.lichess.ovh/lichess?${params}`)
+            .then(r => r.json())
+            .then((data: LichessData) => {
+                if (fetchId !== lichessFetchId.current) return;
+                setLichessData(data);
+            })
+            .catch(() => {
+                if (fetchId === lichessFetchId.current) setLichessData(null);
+            })
+            .finally(() => {
+                if (fetchId === lichessFetchId.current) setLichessLoading(false);
+            });
+    }, [currentFen]);
 
     useEffect(() => {
         fetchDatabases();
@@ -166,8 +243,69 @@ function DatabasePanel({ onLoadPgn }: DatabasePanelProps) {
 
     const pages = Math.ceil(total / LIMIT);
     const currentPage = Math.floor(skip / LIMIT);
+    const lichessTotal = lichessData ? lichessData.white + lichessData.draws + lichessData.black : 0;
 
     return <div className={styles.wrapper}>
+
+        <div className={styles.sectionHeader}>
+            <span className={styles.sectionIcon}>♜</span>
+            Lichess Opening Explorer
+        </div>
+
+        <div className={styles.lichessPanel}>
+            {lichessLoading && (
+                <div className={styles.lichessLoading}>Loading…</div>
+            )}
+
+            {!lichessLoading && lichessData && (
+                <>
+                    <div className={styles.lichessSummary}>
+                        <WinBar
+                            white={lichessData.white}
+                            draws={lichessData.draws}
+                            black={lichessData.black}
+                        />
+                        <span className={styles.lichessTotal}>
+                            {lichessTotal.toLocaleString()} games
+                        </span>
+                    </div>
+
+                    {lichessData.moves.length > 0 ? (
+                        <div className={styles.lichessMoves}>
+                            <div className={styles.lichessMovesHeader}>
+                                <span>Move</span>
+                                <span>Games</span>
+                                <span>W / D / B</span>
+                            </div>
+                            {lichessData.moves.slice(0, 8).map(move => {
+                                const t = move.white + move.draws + move.black;
+                                return <div key={move.uci} className={styles.lichessMoveRow}>
+                                    <span className={styles.lichessMoveSan}>{move.san}</span>
+                                    <span className={styles.lichessMoveGames}>
+                                        {t.toLocaleString()}
+                                    </span>
+                                    <div className={styles.lichessMoveBar}>
+                                        <WinBar white={move.white} draws={move.draws} black={move.black}/>
+                                    </div>
+                                </div>;
+                            })}
+                        </div>
+                    ) : (
+                        <div className={styles.lichessEmpty}>No games found for this position.</div>
+                    )}
+                </>
+            )}
+
+            {!lichessLoading && !lichessData && (
+                <div className={styles.lichessEmpty}>Could not load Lichess data.</div>
+            )}
+        </div>
+
+        <div className={styles.sectionHeader}>
+            <span className={styles.sectionIcon}>🗄</span>
+            My Databases
+        </div>
+
         <div className={styles.topBar}>
             <select
                 className={styles.dbSelect}

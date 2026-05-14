@@ -44,7 +44,6 @@ function PlayerProfile({ profile, clock }: PlayerProfileProps) {
         </div>
 
         {clock && <div className={styles.clockBadge}>
-            <span className={styles.clockIcon}>⏱</span>
             <span className={styles.clockTime}>{formatClock(clock)}</span>
         </div>}
     </div>;

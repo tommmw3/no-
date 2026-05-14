@@ -60,24 +60,20 @@
 .clockBadge {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 9px;
-    border-radius: 7px;
-    background-color: var(--ui-shade-5);
-    border: 1px solid var(--ui-shade-6);
+    padding: 5px 12px;
+    border-radius: 8px;
+    background-color: #1a1d21;
+    border: 1px solid #2e333a;
     flex-shrink: 0;
     margin-left: auto;
-}
-
-.clockIcon {
-    font-size: 0.78rem;
-    opacity: 0.7;
+    min-width: 60px;
+    justify-content: center;
 }
 
 .clockTime {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #d0dae6;
-    letter-spacing: 0.03em;
+    font-family: "JetBrains Mono", "Courier New", monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #e8eaed;
+    letter-spacing: 0.04em;
 }
