@@ -66,8 +66,8 @@ export const defaultSettings: Settings = {
     },
     themes: {
         board: {
-            darkSquareColour: "#b58863",
-            lightSquareColour: "#f0d9b5"
+            darkSquareColour: "#6fa0ba",
+            lightSquareColour: "#d5e8f2"
         },
         piece: ""
     },

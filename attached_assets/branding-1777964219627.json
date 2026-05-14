@@ -1,0 +1,110 @@
+{
+  "colorScheme": "dark",
+  "fonts": [
+    {
+      "family": "Chess Sans",
+      "role": "body"
+    },
+    {
+      "family": "Segoe UI",
+      "role": "body"
+    },
+    {
+      "family": "Helvetica",
+      "role": "body"
+    },
+    {
+      "family": "Arial",
+      "role": "body"
+    }
+  ],
+  "colors": {
+    "primary": "#1778F2",
+    "secondary": "#39719C",
+    "accent": "#FF4500",
+    "background": "#302E2B",
+    "textPrimary": "#302E2B",
+    "link": "#FF4500"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Chess Sans",
+      "heading": "Chess Sans"
+    },
+    "fontStacks": {
+      "heading": [
+        "Chess Sans",
+        "sans-serif"
+      ],
+      "body": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Segoe UI",
+        "system-ui",
+        "Helvetica",
+        "Arial",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Segoe UI",
+        "system-ui",
+        "Helvetica",
+        "Arial",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "42px",
+      "h2": "14px",
+      "body": "14px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "0px"
+  },
+  "components": {},
+  "images": {
+    "ogImage": "File saved at: attached_assets/ogImage.png",
+    "logoHref": "https://www.chess.com/",
+    "logoAlt": "Chess.com - Play Chess Online"
+  },
+  "__llm_logo_reasoning": {
+    "selectedIndex": 17,
+    "reasoning": "Selected #17 because it is visible, medium-sized, located in the header, links to the homepage, and matches the brand name 'Chess.com'.",
+    "confidence": 0.95,
+    "source": "llm"
+  },
+  "personality": {
+    "tone": "professional",
+    "energy": "medium",
+    "targetAudience": "chess enthusiasts"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": ""
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0.9,
+    "overall": 0.45
+  },
+  "__llm_metadata": {
+    "logoSelection": {
+      "llmCalled": true,
+      "llmSucceeded": true,
+      "finalSource": "llm",
+      "rawLogoSelection": {
+        "selectedLogoIndex": 17,
+        "selectedLogoReasoning": "Selected #17 because it is visible, medium-sized, located in the header, links to the homepage, and matches the brand name 'Chess.com'.",
+        "confidence": 0.95
+      }
+    },
+    "buttonClassification": {
+      "llmCalled": false,
+      "llmSucceeded": false
+    }
+  }
+}

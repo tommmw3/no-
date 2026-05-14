@@ -1,41 +1,45 @@
 .wrapper {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    padding-bottom: 10px;
-
+    gap: 0;
     border-radius: 10px;
     background-color: var(--ui-shade-4);
+    overflow: hidden;
+    border: 1px solid var(--ui-shade-5);
 }
 
 .accuraciesTitle {
-    padding: 5px 5px 0 5px;
+    padding: 8px 12px 6px;
     text-align: center;
-
-    font-size: 1.4rem;
-    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #5a6370;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background-color: var(--ui-shade-5);
 }
 
 .accuracies {
     display: flex;
-    align-items: center;
+    align-items: stretch;
 }
 
 .accuracy {
-    padding: 5px;
+    padding: 10px 5px;
     width: 50%;
     box-sizing: border-box;
     text-align: center;
-
     font-size: 1.5rem;
+    font-weight: 700;
 }
 
 .whiteAccuracy {
-    background-color: whitesmoke;
-    color: #0a0a0a;
+    background: linear-gradient(135deg, #eef2f5, #d8e4ec);
+    color: #1a2030;
+    border-right: 1px solid rgba(0,0,0,0.08);
 }
 
 .blackAccuracy {
-    background-color: #0a0a0a;
-    color: whitesmoke;
+    background: linear-gradient(135deg, #181c20, #0e1214);
+    color: #c8d4e0;
 }

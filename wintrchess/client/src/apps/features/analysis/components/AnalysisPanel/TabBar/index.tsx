@@ -43,15 +43,6 @@ function TabBar() {
             {t("analysisTabBar.database")}
         </Button>
 
-        <Button
-            className={
-                `${styles.button} ${styles.toolsButton} `
-                + (activeTab == AnalysisTab.TOOLS ? styles.selectedButton : "")
-            }
-            onClick={() => setActiveTab(AnalysisTab.TOOLS)}
-        >
-            {t("analysisTabBar.tools")}
-        </Button>
     </div>;
 }
 

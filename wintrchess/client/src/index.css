@@ -20,15 +20,18 @@
 }
 
 :root {
-    --ui-blue: #467de8;
+    --ui-blue: #4a90d9;
+    --ui-blue-hover: #5aa0e8;
+    --ui-green: #5fa05a;
+    --ui-green-hover: #6fb56a;
     --ui-lavender: #625eb1;
-    --ui-shade-1: #101216;
-    --ui-shade-2: #17191e;
-    --ui-shade-3: #1f2125;
-    --ui-shade-4: #2c2f35;
-    --ui-shade-5: #3b3e43;
-    --ui-shade-6: #3e4349;
-    --ui-shade-7: #50575f;
+    --ui-shade-1: #0e1012;
+    --ui-shade-2: #141618;
+    --ui-shade-3: #1a1d21;
+    --ui-shade-4: #22262b;
+    --ui-shade-5: #2c3038;
+    --ui-shade-6: #363b44;
+    --ui-shade-7: #464c56;
 
     --rt-color-dark: #111 !important;
 }
@@ -36,7 +39,6 @@
 body {
     margin: 0;
     overflow-x: hidden;
-
     background-color: var(--ui-shade-1);
 }
 
@@ -45,16 +47,24 @@ body {
 }
 
 ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 5px;
+    height: 5px;
+    background-color: transparent;
+}
 
-    background-color: #424242;
+::-webkit-scrollbar-track {
+    background-color: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: white;
+    background-color: rgba(255,255,255,0.15);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255,255,255,0.25);
 }
 
 ::-webkit-scrollbar-corner {
-    background-color: #919191;
+    background-color: transparent;
 }

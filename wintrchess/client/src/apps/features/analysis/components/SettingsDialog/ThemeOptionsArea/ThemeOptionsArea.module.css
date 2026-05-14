@@ -1,0 +1,124 @@
+.presetGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+}
+
+.presetCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    border-radius: 9px;
+    padding: 6px;
+    border: 2px solid transparent;
+    background: transparent;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.presetCard:hover {
+    background: var(--ui-shade-3);
+    border-color: var(--ui-shade-5);
+}
+
+.presetCardActive {
+    border-color: var(--ui-blue) !important;
+    background: rgba(70, 125, 232, 0.1) !important;
+}
+
+.presetSwatch {
+    width: 48px;
+    height: 48px;
+    border-radius: 7px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+.presetName {
+    font-size: 0.66rem;
+    color: #999;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.customColorRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.colorLabel {
+    font-size: 0.8rem;
+    color: #ccc;
+    flex: 1;
+}
+
+.colorInput {
+    width: 36px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: transparent;
+    flex-shrink: 0;
+}
+
+.pieceGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+}
+
+.pieceCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 6px;
+    border-radius: 9px;
+    border: 2px solid transparent;
+    background: var(--ui-shade-3);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.pieceCard:hover {
+    background: var(--ui-shade-4);
+    border-color: var(--ui-shade-5);
+}
+
+.pieceCardActive {
+    border-color: var(--ui-blue) !important;
+    background: rgba(70, 125, 232, 0.12) !important;
+}
+
+.pieceIcon {
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.pieceName {
+    font-size: 0.7rem;
+    color: #aaa;
+}
+
+.sectionHeader {
+    width: 100%;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #666;
+    padding: 4px 0 2px 0;
+    border-bottom: 1px solid var(--ui-shade-3);
+    margin-bottom: 2px;
+}

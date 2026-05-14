@@ -1,0 +1,20 @@
+The advanced engine mode that was added, especially “Correspondence Maximum Depth Mode SF17 Full Depth 28”, is far too slow.
+Right now it takes an extremely long time to load and analyze, which makes it unusable.
+This engine system needs serious optimization so it runs much faster, whether through cloud processing, local processing, multithreading, caching, or whichever method gives the best real performance.
+The goal is maximum strength without making the user wait forever.
+Also, the custom file/tool upload area still does not work correctly.
+It should properly support uploading and using PGN files, PNG/JPG images, and other related chess files and utility files.
+Right now many uploads either fail or do nothing, so this whole upload system needs to be rebuilt to fully support all intended file types and make every option functional.
+There is also a visual cursor bug during piece dragging that needs to be fixed.
+The drag itself works correctly, but while moving a piece there is a strange rectangular selection box appearing underneath the mouse cursor, as shown in the attached image.
+Remove that rectangle completely and make the dragging look clean and smooth with no extra visual box under the cursor.
+There is also a UI issue with the forward move and backward move navigation icons in Analysis.
+The functionality itself should stay exactly as it is now, and the previous move, next move, backward, and forward controls should continue working normally.
+However, the current icons look very plain and unattractive.
+Please redesign these navigation icons to look much cleaner, more modern, and visually polished, similar to the style used on Chess.com as shown in the attached reference image.
+Also remove the entire Tools section that was added.
+It looks bad, it does not work properly, and it should not be there in its current form.
+Instead of that broken Tools section, add real built in board style and interface customization options similar to the visual style presets and design options seen on Chess.com and Lichess, with proper working theme controls, board appearance controls, piece style controls, notation style controls, and interface presets.
+The database upload still does not work at all.
+Please properly research and understand how ChessBase database importing works, especially with CBV files and extremely large database files, and then rebuild this system so it loads correctly, finishes processing, and actually becomes usable.
+Also make the main “Game Analysis” text use the CHESS SANS font as well.

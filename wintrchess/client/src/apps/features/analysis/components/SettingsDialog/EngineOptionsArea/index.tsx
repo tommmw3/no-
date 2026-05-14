@@ -23,58 +23,59 @@ interface EngineProfile {
     depth: number;
     threads: number;
     lines: number;
+    timeLimit?: number;
     isCombined?: boolean;
 }
 
 const builtInProfiles: EngineProfile[] = [
     {
         id: "quick",
-        name: "Quick Analysis",
-        desc: "Bullet & Blitz games",
-        tag: "SF17 Lite · Depth 12",
+        name: "Quick",
+        desc: "Blitz & Bullet games",
+        tag: "SF17 Lite · 5 sec",
         version: EngineVersion.STOCKFISH_17_LITE,
-        depth: 12, threads: 2, lines: 1
+        depth: 18, threads: 1, lines: 1, timeLimit: 5
     },
     {
         id: "standard",
         name: "Standard",
         desc: "Rapid & Classical",
-        tag: "SF17 Lite · Depth 16",
+        tag: "SF17 Lite · 12 sec",
         version: EngineVersion.STOCKFISH_17_LITE,
-        depth: 16, threads: 4, lines: 2
+        depth: 22, threads: 2, lines: 2, timeLimit: 12
     },
     {
         id: "deep",
-        name: "Deep Analysis",
+        name: "Deep",
         desc: "Serious post-game study",
-        tag: "SF17 Full · Depth 22",
+        tag: "SF17 Full · 30 sec",
         version: EngineVersion.STOCKFISH_17,
-        depth: 22, threads: 8, lines: 2
+        depth: 25, threads: 4, lines: 2, timeLimit: 30
     },
     {
         id: "correspondence",
         name: "Correspondence",
-        desc: "Maximum depth mode",
-        tag: "SF17 Full · Depth 28",
+        desc: "Maximum strength",
+        tag: "SF17 Full · 90 sec",
         version: EngineVersion.STOCKFISH_17,
-        depth: 28, threads: 16, lines: 3
+        depth: 28, threads: 8, lines: 3, timeLimit: 90
     },
     {
         id: "combined",
-        name: "Combined Engine",
-        desc: "Lite + Full in parallel",
+        name: "Combined",
+        desc: "Lite + Full parallel",
         tag: "SF17 Lite + SF17 Full",
         version: EngineVersion.COMBINED,
-        depth: 20, threads: 4, lines: 2,
+        depth: 22, threads: 4, lines: 2, timeLimit: 20,
         isCombined: true
     },
     {
         id: "asm",
-        name: "Legacy / ASM",
-        desc: "No WASM fallback mode",
-        tag: "SF17 ASM · Depth 14",
+        name: "Legacy",
+        desc: "No WASM fallback",
+        tag: "SF17 ASM · 8 sec",
         version: EngineVersion.STOCKFISH_17_ASM,
-        depth: 14, threads: 2, lines: 2
+        depth: 18, threads: 1, lines: 2, timeLimit: 8
     }
 ];
 
@@ -127,6 +128,10 @@ function EngineOptionsArea() {
                 profile.threads, navigator.hardwareConcurrency || 8
             );
             draft.analysis.engine.lines = profile.lines;
+            if (profile.timeLimit !== undefined) {
+                draft.analysis.engine.timeLimitEnabled = true;
+                draft.analysis.engine.timeLimit = profile.timeLimit;
+            }
             return draft;
         });
     }

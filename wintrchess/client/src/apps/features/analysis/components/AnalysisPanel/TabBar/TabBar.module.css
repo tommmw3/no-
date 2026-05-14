@@ -1,62 +1,51 @@
 .wrapper {
     display: flex;
-    padding: 5px;
     box-sizing: border-box;
-
-    border-radius: 10px;
-
-    background-color: var(--ui-shade-4);
+    border-bottom: 1px solid var(--ui-shade-4);
+    background-color: var(--ui-shade-2);
+    border-radius: 0;
+    padding: 0;
+    gap: 0;
+    flex-shrink: 0;
 }
 
 .button {
-    margin-bottom: 3px;
-    width: 25%;
-
-    color: #777d85;
-    box-shadow: 0 3px 0 #24262b;
+    flex: 1;
+    margin: 0;
+    padding: 9px 6px 8px;
+    border-radius: 0;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background-color: transparent;
+    color: #666c77;
     font-size: 0.78rem;
-
-    transform: translateY(0px);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+    box-shadow: none;
+    transform: none;
     overflow-wrap: anywhere;
-
-    transition: all 0.3s ease;
 }
 
 .button:hover {
-    color: white;
-
-    filter: brightness(1) !important;
+    color: #a0aab5;
+    background-color: rgba(255,255,255,0.04);
+    filter: none;
 }
 
 .button:active {
-    box-shadow: 0 0 0 #24262b;
-    transform: translateY(3px);
+    transform: none;
+    box-shadow: none;
 }
 
 .selectedButton {
-    background-color: var(--ui-shade-6);
-
-    color: white;
+    color: #e8eaed !important;
+    border-bottom-color: var(--ui-blue) !important;
+    background-color: rgba(74, 144, 217, 0.06) !important;
 }
 
-.reportButton {
-    border-radius: 10px 0 0 10px;
-    border-right: 1px solid var(--ui-shade-4);
-}
-
-.analysisButton {
-    border-radius: 0;
-    border-left: 1px solid var(--ui-shade-4);
-    border-right: 1px solid var(--ui-shade-4);
-}
-
-.databaseButton {
-    border-radius: 0;
-    border-left: 1px solid var(--ui-shade-4);
-    border-right: 1px solid var(--ui-shade-4);
-}
-
-.toolsButton {
-    border-radius: 0 10px 10px 0;
-    border-left: 1px solid var(--ui-shade-4);
-}
+.reportButton {}
+.analysisButton {}
+.databaseButton {}

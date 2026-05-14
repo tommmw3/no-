@@ -1,28 +1,35 @@
 .wrapper {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    align-items: center;
+    gap: 4px;
     position: relative;
-
+    padding: 5px 8px;
     border-radius: 10px;
     background-color: var(--ui-shade-4);
+    border: 1px solid var(--ui-shade-5);
 }
 
 .backButton {
-    padding: 3px;
+    padding: 4px;
     box-sizing: border-box;
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
     position: absolute;
-    left: 0;
-
+    left: 6px;
+    border-radius: 8px;
     background-color: var(--ui-shade-5);
 }
 
 .optionButton {
     padding: 6px;
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background-color: transparent;
+    transition: background-color 0.15s;
+}
 
-    background-color: var(--ui-shade-4);
+.optionButton:hover {
+    background-color: var(--ui-shade-5);
 }

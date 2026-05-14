@@ -10,16 +10,62 @@ import playBoardSound from "@/lib/boardSounds";
 import StateTreeTraverserProps from "./StateTreeTraverserProps";
 import * as styles from "./StateTreeTraverser.module.css";
 
-import iconInterfaceStart from "@assets/img/interface/start.svg";
-import iconInterfaceBack from "@assets/img/interface/back.svg";
-import iconInterfacePause from "@assets/img/interface/pause.svg";
-import iconInterfacePlay from "@assets/img/interface/play.svg";
-import iconInterfaceNext from "@assets/img/interface/next.svg";
-import iconInterfaceEnd from "@assets/img/interface/end.svg";
-
 type Interval = ReturnType<typeof setInterval>;
 
 const hotkeyConfig: HotkeyOptions = { preventDefault: true };
+
+function IconFirst() {
+    return (
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="3" width="2.5" height="12" rx="1" fill="currentColor"/>
+            <path d="M14.5 4.5L7 9l7.5 4.5V4.5z" fill="currentColor"/>
+        </svg>
+    );
+}
+
+function IconBack() {
+    return (
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M11 4.5L4.5 9 11 13.5V4.5z" fill="currentColor"/>
+            <path d="M15 4.5L8.5 9 15 13.5V4.5z" fill="currentColor"/>
+        </svg>
+    );
+}
+
+function IconPlay() {
+    return (
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M5 3.5L15 9 5 14.5V3.5z" fill="currentColor"/>
+        </svg>
+    );
+}
+
+function IconPause() {
+    return (
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="4" y="3" width="3.5" height="12" rx="1.2" fill="currentColor"/>
+            <rect x="10.5" y="3" width="3.5" height="12" rx="1.2" fill="currentColor"/>
+        </svg>
+    );
+}
+
+function IconForward() {
+    return (
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M7 4.5L13.5 9 7 13.5V4.5z" fill="currentColor"/>
+            <path d="M3 4.5L9.5 9 3 13.5V4.5z" fill="currentColor"/>
+        </svg>
+    );
+}
+
+function IconLast() {
+    return (
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="13.5" y="3" width="2.5" height="12" rx="1" fill="currentColor"/>
+            <path d="M3.5 4.5L11 9l-7.5 4.5V4.5z" fill="currentColor"/>
+        </svg>
+    );
+}
 
 function StateTreeTraverser({ className, style }: StateTreeTraverserProps) {
     const { t } = useTranslation("analysis");
@@ -38,7 +84,6 @@ function StateTreeTraverser({ className, style }: StateTreeTraverserProps) {
     useEffect(() => {
         if (autoplayEnabled) {
             traverseForwards();
-
             autoplayIntervalRef.current = setInterval(traverseForwards, 1000);
         } else {
             clearInterval(autoplayIntervalRef.current);
@@ -53,7 +98,6 @@ function StateTreeTraverser({ className, style }: StateTreeTraverserProps) {
     function traverseToEnd() {
         const finalNode = getNodeChain(analysisGame.stateTree).at(-1)
             || analysisGame.stateTree;
-
         setCurrentStateTreeNode(finalNode);
         playBoardSound(finalNode);
         setAutoplayEnabled(false);
@@ -61,7 +105,6 @@ function StateTreeTraverser({ className, style }: StateTreeTraverserProps) {
 
     function traverseBackwards() {
         if (!currentStateTreeNode.parent) return;
-
         setCurrentStateTreeNode(currentStateTreeNode.parent);
         playBoardSound(currentStateTreeNode);
         setAutoplayEnabled(false);
@@ -70,14 +113,11 @@ function StateTreeTraverser({ className, style }: StateTreeTraverserProps) {
     function traverseForwards() {
         setCurrentStateTreeNode(currentNode => {
             const priorityChild = currentNode.children.at(0);
-
             if (priorityChild) {
                 playBoardSound(priorityChild);
-
                 return priorityChild;
             } else {
                 setAutoplayEnabled(false);
-
                 return currentNode;
             }
         });
@@ -88,49 +128,52 @@ function StateTreeTraverser({ className, style }: StateTreeTraverserProps) {
     useHotkeys("left", traverseBackwards, hotkeyConfig);
     useHotkeys("right", traverseForwards, hotkeyConfig);
 
-    return <div className={`${styles.wrapper} ${className}`} style={style}>
-        <img
-            src={iconInterfaceStart}
-            width={50}
-            onClick={traverseToBeginning}
-            title={t("stateTreeTraverser.beginning")}
-        />
+    return (
+        <div className={`${styles.wrapper} ${className}`} style={style}>
+            <button
+                className={styles.navBtn}
+                onClick={traverseToBeginning}
+                title={t("stateTreeTraverser.beginning")}
+            >
+                <IconFirst/>
+            </button>
 
-        <img
-            src={iconInterfaceBack}
-            width={50}
-            onClick={traverseBackwards}
-            title={t("stateTreeTraverser.back")}
-        />
+            <button
+                className={styles.navBtn}
+                onClick={traverseBackwards}
+                title={t("stateTreeTraverser.back")}
+            >
+                <IconBack/>
+            </button>
 
-        <div
-            className={styles.autoplayContainer}
-            onClick={() => setAutoplayEnabled(!autoplayEnabled)}
-            title={autoplayEnabled
-                ? t("stateTreeTraverser.pause")
-                : t("stateTreeTraverser.play")
-            }
-        >
-            <img width={50} src={autoplayEnabled
-                ? iconInterfacePause
-                : iconInterfacePlay
-            }/>
+            <button
+                className={`${styles.navBtn} ${styles.playBtn}`}
+                onClick={() => setAutoplayEnabled(!autoplayEnabled)}
+                title={autoplayEnabled
+                    ? t("stateTreeTraverser.pause")
+                    : t("stateTreeTraverser.play")
+                }
+            >
+                {autoplayEnabled ? <IconPause/> : <IconPlay/>}
+            </button>
+
+            <button
+                className={styles.navBtn}
+                onClick={traverseForwards}
+                title={t("stateTreeTraverser.next")}
+            >
+                <IconForward/>
+            </button>
+
+            <button
+                className={styles.navBtn}
+                onClick={traverseToEnd}
+                title={t("stateTreeTraverser.end")}
+            >
+                <IconLast/>
+            </button>
         </div>
-
-        <img
-            src={iconInterfaceNext}
-            width={50}
-            onClick={traverseForwards}
-            title={t("stateTreeTraverser.next")}
-        />
-
-        <img
-            src={iconInterfaceEnd}
-            width={50}
-            onClick={traverseToEnd}
-            title={t("stateTreeTraverser.end")}
-        />
-    </div>;
+    );
 }
 
 export default StateTreeTraverser;

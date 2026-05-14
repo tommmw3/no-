@@ -1,25 +1,28 @@
 .wrapper {
     display: flex;
     flex-direction: column;
-    gap: 0;
     border-radius: 10px;
     overflow: hidden;
-    background-color: var(--ui-shade-4);
+    background-color: var(--ui-shade-2);
+    border: 1px solid var(--ui-shade-4);
 }
 
 .header {
     display: flex;
     align-items: center;
-    padding: 8px 12px;
-    background-color: var(--ui-shade-5);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #aaa;
+    padding: 7px 10px;
+    background-color: var(--ui-shade-4);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #5a6370;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     border-bottom: 1px solid var(--ui-shade-3);
+    flex-shrink: 0;
 }
 
 .headerNum {
-    width: 30px;
+    width: 28px;
     flex-shrink: 0;
 }
 
@@ -31,10 +34,18 @@
 .row {
     display: flex;
     align-items: center;
-    padding: 5px 12px;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    font-size: 0.82rem;
+    padding: 0 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    min-height: 30px;
     transition: background 0.1s;
+}
+
+.row:nth-child(odd) {
+    background-color: var(--ui-shade-3);
+}
+
+.row:nth-child(even) {
+    background-color: var(--ui-shade-2);
 }
 
 .row:last-child {
@@ -42,53 +53,62 @@
 }
 
 .moveNum {
-    width: 30px;
+    width: 28px;
     flex-shrink: 0;
-    color: #666;
-    font-size: 0.78rem;
+    color: #44505e;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: right;
+    padding-right: 6px;
 }
 
 .moveCell {
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 5px;
-    border-radius: 6px;
+    gap: 4px;
+    padding: 4px 5px;
+    border-radius: 5px;
     cursor: pointer;
     transition: background 0.1s;
+    min-height: 26px;
 }
 
 .moveCell:hover {
-    background: rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.06);
 }
 
 .moveCellActive {
-    background: rgba(255,255,255,0.12);
+    background: rgba(74, 144, 217, 0.22) !important;
+}
+
+.moveCellActive .moveSan {
+    color: #9ac8f0 !important;
 }
 
 .moveCell + .moveCell {
-    margin-left: 4px;
+    margin-left: 3px;
 }
 
 .classifIcon {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     flex-shrink: 0;
 }
 
 .moveSan {
-    font-weight: 500;
-    color: #ddd;
-    font-family: monospace;
-    font-size: 0.88rem;
+    font-weight: 600;
+    color: #c8d0da;
+    font-size: 0.85rem;
+    letter-spacing: 0.01em;
 }
 
 .moveEval {
     margin-left: auto;
-    font-size: 0.75rem;
-    color: #888;
+    font-size: 0.72rem;
+    color: #556070;
     flex-shrink: 0;
+    font-family: "JetBrains Mono", monospace;
 }
 
 .emptyCell {
@@ -97,9 +117,10 @@
 
 .title {
     padding: 8px 12px 4px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #999;
-    letter-spacing: 0.04em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #5a6370;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    background-color: var(--ui-shade-4);
 }

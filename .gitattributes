@@ -6,3 +6,4 @@ wintrchess/data/db/journal/WiredTigerLog.0000000004 filter=lfs diff=lfs merge=lf
 wintrchess/data/db/journal/WiredTigerLog.0000000005 filter=lfs diff=lfs merge=lfs -text
 wintrchess/data/db/journal/WiredTigerLog.0000000006 filter=lfs diff=lfs merge=lfs -text
 wintrchess/data/db/journal/WiredTigerLog.0000000008 filter=lfs diff=lfs merge=lfs -text
+wintrchess/data/db/journal/WiredTigerLog.0000000017 filter=lfs diff=lfs merge=lfs -text

@@ -6,6 +6,7 @@ import Dialog from "@/components/common/Dialog";
 import EngineOptionsArea from "./EngineOptionsArea";
 import ClassificationOptionsArea from "./ClassificationOptionsArea";
 import OtherOptionsArea from "./OtherOptionsArea";
+import ThemeOptionsArea from "./ThemeOptionsArea";
 
 import SettingsDialogProps from "./SettingsDialogProps";
 import * as styles from "./SettingsDialog.module.css";
@@ -31,6 +32,8 @@ function SettingsDialog({ onClose }: SettingsDialogProps) {
         </div>
 
         <div className={styles.content}>
+            <ThemeOptionsArea/>
+
             <EngineOptionsArea/>
 
             <ClassificationOptionsArea/>

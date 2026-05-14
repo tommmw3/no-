@@ -3,9 +3,9 @@
     flex-direction: column;
     gap: 5px;
     padding: 10px;
-
     border-radius: 10px;
     background-color: var(--ui-shade-4);
+    border: 1px solid var(--ui-shade-5);
 }
 
 .username {

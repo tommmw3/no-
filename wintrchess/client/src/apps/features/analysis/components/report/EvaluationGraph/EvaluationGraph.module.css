@@ -1,16 +1,16 @@
 .wrapper {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    padding: 5px;
+    gap: 4px;
+    padding: 6px;
     border-radius: 10px;
     background-color: var(--ui-shade-4);
+    border: 1px solid var(--ui-shade-5);
 }
 
 .chart {
-    border-radius: 10px;
-    background-color: #1f1f1f;
-
+    border-radius: 8px;
+    background-color: #131619;
     cursor: pointer !important;
     overflow: hidden;
 }

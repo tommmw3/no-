@@ -1,22 +1,22 @@
 .wrapper {
-    padding: 3px;
-
+    padding: 3px 6px;
     border-radius: 5px;
-    background-color: rgba(0, 0, 0, 0);
-    color: white;
-
+    background-color: transparent;
+    color: #c0c8d4;
+    font-weight: 500;
+    font-size: 0.88rem;
     cursor: pointer;
-    transition: background-color 0.3s;
+    transition: background-color 0.15s, color 0.15s;
+    letter-spacing: 0.01em;
 }
 
 .wrapper:hover {
-    background-color: rgba(0, 0, 0, 0.25);
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #e0e8f0;
 }
 
 .current {
-    z-index: 1;
-    margin-bottom: -2px;
-
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    border-bottom: 2px solid #555;
+    background-color: rgba(74, 144, 217, 0.25) !important;
+    color: #90c0e8 !important;
+    border-radius: 5px;
 }
