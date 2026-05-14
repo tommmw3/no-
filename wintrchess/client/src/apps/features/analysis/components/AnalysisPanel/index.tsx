@@ -85,14 +85,16 @@ function AnalysisPanel({
         className={`${styles.wrapper} ${className}`}
         style={style}
     >
-        <div className={styles.components}>
+        <div className={styles.header}>
             <div className={styles.title}>
                 {t("title")}
             </div>
 
-            <OptionsToolbar/>
-
             {gameAnalysisOpen && <TabBar/>}
+        </div>
+
+        <div className={styles.components}>
+            <OptionsToolbar/>
 
             <AnalysisProgress/>
 

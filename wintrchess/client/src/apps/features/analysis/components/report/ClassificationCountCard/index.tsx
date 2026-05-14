@@ -47,46 +47,50 @@ function ClassificationCountCard({ analysisGame }: ClassificationCountCardProps)
     return <div className={styles.wrapper}>
         <table className={styles.classificationTable}>
             <thead>
-                <th/>
-                <th className={styles.username}>
-                    {analysisGame.players.white.username || "White"}
-                </th>
-                <th/>
-                <th className={styles.username}>
-                    {analysisGame.players.black.username || "Black"}
-                </th>
+                <tr>
+                    <th/>
+                    <th className={styles.username}>
+                        {analysisGame.players.white.username || "White"}
+                    </th>
+                    <th/>
+                    <th className={styles.username}>
+                        {analysisGame.players.black.username || "Black"}
+                    </th>
+                </tr>
             </thead>
 
-            {Object.values(Classification)
-                .filter(classif => !excludedClassifications.includes(classif))
-                .map(classif => (
-                    <tr style={{ color: classificationColours[classif] }}>
-                        <td className={styles.classificationNameCell}>
-                            {t(classificationNames[classif])}
-                        </td>
-    
-                        <td className={styles.classificationCountCell}>
-                            {getClassificationCount(
-                                nodeChain, PieceColour.WHITE, classif
-                            )}
-                        </td>
-    
-                        <td>
-                            <img
-                                src={classificationImages[classif]}
-                                width={25}
-                                height={25}
-                            />
-                        </td>
-    
-                        <td className={styles.classificationCountCell}>
-                            {getClassificationCount(
-                                nodeChain, PieceColour.BLACK, classif
-                            )}
-                        </td>
-                    </tr>
-                ))
-            }
+            <tbody>
+                {Object.values(Classification)
+                    .filter(classif => !excludedClassifications.includes(classif))
+                    .map(classif => (
+                        <tr key={classif} style={{ color: classificationColours[classif] }}>
+                            <td className={styles.classificationNameCell}>
+                                {t(classificationNames[classif])}
+                            </td>
+
+                            <td className={styles.classificationCountCell}>
+                                {getClassificationCount(
+                                    nodeChain, PieceColour.WHITE, classif
+                                )}
+                            </td>
+
+                            <td>
+                                <img
+                                    src={classificationImages[classif]}
+                                    width={25}
+                                    height={25}
+                                />
+                            </td>
+
+                            <td className={styles.classificationCountCell}>
+                                {getClassificationCount(
+                                    nodeChain, PieceColour.BLACK, classif
+                                )}
+                            </td>
+                        </tr>
+                    ))
+                }
+            </tbody>
         </table>
     </div>;
 }
