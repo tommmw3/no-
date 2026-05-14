@@ -3,6 +3,7 @@ import { useShallow } from "zustand/react/shallow";
 
 import Button from "@/components/common/Button";
 import useAnalysisBoardStore from "@analysis/stores/AnalysisBoardStore";
+import { parseFen } from "shared/lib/utils/chess";
 
 import * as styles from "./DatabasePanel.module.css";
 
@@ -26,20 +27,19 @@ interface Game {
     result: string;
 }
 
-interface LichessMove {
+interface ChessDbMove {
     uci: string;
     san: string;
-    white: number;
-    draws: number;
-    black: number;
-    averageRating: number;
+    score: number;
+    rank: number;
+    note: string;
+    winrate: string;
 }
 
-interface LichessData {
-    white: number;
-    draws: number;
-    black: number;
-    moves: LichessMove[];
+interface ChessDbData {
+    status: string;
+    moves: ChessDbMove[];
+    ply: number;
 }
 
 interface DatabasePanelProps {
@@ -48,22 +48,17 @@ interface DatabasePanelProps {
 
 const LIMIT = 30;
 
-function WinBar({ white, draws, black }: { white: number; draws: number; black: number }) {
-    const total = white + draws + black;
-    if (total === 0) return null;
-    const wp = Math.round((white / total) * 100);
-    const dp = Math.round((draws / total) * 100);
-    const bp = 100 - wp - dp;
+function WinRateBar({ winrate, isWhiteToMove }: { winrate: number; isWhiteToMove: boolean }) {
+    const clamped = Math.max(0, Math.min(100, winrate));
+    const whiteWin = isWhiteToMove ? clamped : (100 - clamped);
+    const blackWin = 100 - whiteWin;
 
     return <div className={styles.winBar}>
-        <div className={styles.winSegW} style={{ width: `${wp}%` }}>
-            {wp >= 10 && <span>{wp}%</span>}
+        <div className={styles.winSegW} style={{ width: `${whiteWin}%` }}>
+            {whiteWin >= 12 && <span>{Math.round(whiteWin)}%</span>}
         </div>
-        <div className={styles.winSegD} style={{ width: `${dp}%` }}>
-            {dp >= 10 && <span>{dp}%</span>}
-        </div>
-        <div className={styles.winSegB} style={{ width: `${bp}%` }}>
-            {bp >= 10 && <span>{bp}%</span>}
+        <div className={styles.winSegB} style={{ width: `${blackWin}%` }}>
+            {blackWin >= 12 && <span>{Math.round(blackWin)}%</span>}
         </div>
     </div>;
 }
@@ -73,9 +68,9 @@ function DatabasePanel({ onLoadPgn }: DatabasePanelProps) {
         useShallow(state => ({ currentStateTreeNode: state.currentStateTreeNode }))
     );
 
-    const [lichessData, setLichessData] = useState<LichessData | null>(null);
-    const [lichessLoading, setLichessLoading] = useState(false);
-    const lichessFetchId = useRef(0);
+    const [explorerData, setExplorerData] = useState<ChessDbData | null>(null);
+    const [explorerLoading, setExplorerLoading] = useState(false);
+    const explorerFetchId = useRef(0);
 
     const [databases, setDatabases] = useState<Database[]>([]);
     const [selectedDb, setSelectedDb] = useState<Database | null>(null);
@@ -93,30 +88,23 @@ function DatabasePanel({ onLoadPgn }: DatabasePanelProps) {
 
     useEffect(() => {
         if (!currentFen) return;
-        const fetchId = ++lichessFetchId.current;
-        setLichessLoading(true);
-        setLichessData(null);
+        const fetchId = ++explorerFetchId.current;
+        setExplorerLoading(true);
+        setExplorerData(null);
 
-        const params = new URLSearchParams({
-            fen: currentFen,
-            variant: "standard",
-            topGames: "0",
-            recentGames: "0",
-            speeds: "bullet,blitz,rapid,classical",
-            ratings: "2000,2200,2500"
-        });
+        const params = new URLSearchParams({ fen: currentFen });
 
-        fetch(`https://explorer.lichess.ovh/lichess?${params}`)
+        fetch(`/api/lichess/explorer?${params}`)
             .then(r => r.json())
-            .then((data: LichessData) => {
-                if (fetchId !== lichessFetchId.current) return;
-                setLichessData(data);
+            .then((data: ChessDbData) => {
+                if (fetchId !== explorerFetchId.current) return;
+                setExplorerData(data);
             })
             .catch(() => {
-                if (fetchId === lichessFetchId.current) setLichessData(null);
+                if (fetchId === explorerFetchId.current) setExplorerData(null);
             })
             .finally(() => {
-                if (fetchId === lichessFetchId.current) setLichessLoading(false);
+                if (fetchId === explorerFetchId.current) setExplorerLoading(false);
             });
     }, [currentFen]);
 
@@ -202,7 +190,6 @@ function DatabasePanel({ onLoadPgn }: DatabasePanelProps) {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
         const supported = ["pgn", "pgn.gz", "gz", "zip", "cbv"];
         if (!supported.some(s => file.name.toLowerCase().endsWith(s))) {
             alert("Accepted formats: .pgn, .pgn.gz, .zip, .cbv");
@@ -243,61 +230,61 @@ function DatabasePanel({ onLoadPgn }: DatabasePanelProps) {
 
     const pages = Math.ceil(total / LIMIT);
     const currentPage = Math.floor(skip / LIMIT);
-    const lichessTotal = lichessData ? lichessData.white + lichessData.draws + lichessData.black : 0;
+
+    const isWhiteToMove = currentFen
+        ? parseFen(currentFen).turnColour === "white"
+        : true;
+
+    const topMoves = explorerData?.status === "ok"
+        ? explorerData.moves.slice(0, 8)
+        : [];
 
     return <div className={styles.wrapper}>
 
         <div className={styles.sectionHeader}>
             <span className={styles.sectionIcon}>♜</span>
-            Lichess Opening Explorer
+            Opening Explorer
         </div>
 
         <div className={styles.lichessPanel}>
-            {lichessLoading && (
+            {explorerLoading && (
                 <div className={styles.lichessLoading}>Loading…</div>
             )}
 
-            {!lichessLoading && lichessData && (
-                <>
-                    <div className={styles.lichessSummary}>
-                        <WinBar
-                            white={lichessData.white}
-                            draws={lichessData.draws}
-                            black={lichessData.black}
-                        />
-                        <span className={styles.lichessTotal}>
-                            {lichessTotal.toLocaleString()} games
-                        </span>
+            {!explorerLoading && topMoves.length > 0 && (
+                <div className={styles.lichessMoves}>
+                    <div className={styles.lichessMovesHeader}>
+                        <span>Move</span>
+                        <span>Score</span>
+                        <span>Win %</span>
                     </div>
-
-                    {lichessData.moves.length > 0 ? (
-                        <div className={styles.lichessMoves}>
-                            <div className={styles.lichessMovesHeader}>
-                                <span>Move</span>
-                                <span>Games</span>
-                                <span>W / D / B</span>
+                    {topMoves.map(move => (
+                        <div key={move.uci} className={styles.lichessMoveRow}>
+                            <span className={styles.lichessMoveSan}>{move.san}</span>
+                            <span className={styles.lichessMoveScore}
+                                style={{ color: move.score >= 0 ? "#5fa85a" : "#c05050" }}
+                            >
+                                {move.score > 0 ? "+" : ""}{(move.score / 100).toFixed(2)}
+                            </span>
+                            <div className={styles.lichessMoveBar}>
+                                <WinRateBar
+                                    winrate={parseFloat(move.winrate)}
+                                    isWhiteToMove={isWhiteToMove}
+                                />
                             </div>
-                            {lichessData.moves.slice(0, 8).map(move => {
-                                const t = move.white + move.draws + move.black;
-                                return <div key={move.uci} className={styles.lichessMoveRow}>
-                                    <span className={styles.lichessMoveSan}>{move.san}</span>
-                                    <span className={styles.lichessMoveGames}>
-                                        {t.toLocaleString()}
-                                    </span>
-                                    <div className={styles.lichessMoveBar}>
-                                        <WinBar white={move.white} draws={move.draws} black={move.black}/>
-                                    </div>
-                                </div>;
-                            })}
                         </div>
-                    ) : (
-                        <div className={styles.lichessEmpty}>No games found for this position.</div>
-                    )}
-                </>
+                    ))}
+                </div>
             )}
 
-            {!lichessLoading && !lichessData && (
-                <div className={styles.lichessEmpty}>Could not load Lichess data.</div>
+            {!explorerLoading && explorerData?.status === "ok" && topMoves.length === 0 && (
+                <div className={styles.lichessEmpty}>No opening data for this position.</div>
+            )}
+
+            {!explorerLoading && (!explorerData || explorerData.status !== "ok") && (
+                <div className={styles.lichessEmpty}>
+                    {explorerData ? "No data available." : "Could not load opening data."}
+                </div>
             )}
         </div>
 

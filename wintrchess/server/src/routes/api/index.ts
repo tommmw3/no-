@@ -7,6 +7,7 @@ import archiveRouter from "./analysis/archive";
 import piecesRouter from "./pieces";
 import databaseRouter from "./database";
 import enginesRouter from "./engines";
+import lichessRouter from "./lichess";
 
 const router = Router();
 
@@ -17,7 +18,8 @@ router.use("/api",
     archiveRouter,
     piecesRouter,
     databaseRouter,
-    enginesRouter
+    enginesRouter,
+    lichessRouter
 );
 
 export default router;

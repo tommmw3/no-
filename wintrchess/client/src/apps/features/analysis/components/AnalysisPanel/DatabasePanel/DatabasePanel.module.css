@@ -100,9 +100,10 @@
     color: #c8d8e8;
 }
 
-.lichessMoveGames {
+.lichessMoveScore {
     font-size: 0.78rem;
-    color: #8a9aaa;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 600;
 }
 
 .lichessMoveBar {
