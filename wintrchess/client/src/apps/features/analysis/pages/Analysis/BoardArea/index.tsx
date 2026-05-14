@@ -1,18 +1,39 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Move } from "chess.js";
 
 import { addChildMove } from "shared/types/game/position/StateTreeNode";
+import PieceColour from "shared/constants/PieceColour";
 import AnalysisTab from "@analysis/constants/AnalysisTab";
 import useSettingsStore from "@/stores/SettingsStore";
 import useAnalysisGameStore from "@analysis/stores/AnalysisGameStore";
 import useAnalysisTabStore from "@analysis/stores/AnalysisTabStore";
 import useAnalysisBoardStore from "@analysis/stores/AnalysisBoardStore";
+import { StateTreeNode } from "shared/types/game/position/StateTreeNode";
 import Board from "@analysis/components/Board";
 import playBoardSound from "@/lib/boardSounds";
 
 import useEvaluation from "./useEvaluation";
 import useSuggestionArrows from "./useSuggestionArrows";
 import * as styles from "./BoardArea.module.css";
+
+function getPlayerClocks(node: StateTreeNode) {
+    let current: StateTreeNode | undefined = node;
+    let whiteClock: string | undefined;
+    let blackClock: string | undefined;
+
+    while (current) {
+        if (!whiteClock && current.state.moveColour === PieceColour.WHITE && current.state.clock) {
+            whiteClock = current.state.clock;
+        }
+        if (!blackClock && current.state.moveColour === PieceColour.BLACK && current.state.clock) {
+            blackClock = current.state.clock;
+        }
+        if (whiteClock && blackClock) break;
+        current = current.parent;
+    }
+
+    return { whiteClock, blackClock };
+}
 
 function BoardArea() {
     const settings = useSettingsStore(state => state.settings.analysis);
@@ -37,6 +58,11 @@ function BoardArea() {
     const evaluation = useEvaluation();
     const suggestionArrows = useSuggestionArrows();
 
+    const { whiteClock, blackClock } = useMemo(
+        () => getPlayerClocks(currentStateTreeNode),
+        [currentStateTreeNode]
+    );
+
     function addMove(move: Move) {
         if (!gameAnalysisOpen) {
             setGameAnalysisOpen(true);
@@ -46,7 +72,6 @@ function BoardArea() {
         setCurrentStateTreeNode(prev => {
             const createdNode = addChildMove(prev, move.san);
             playBoardSound(createdNode);
-
             return createdNode;
         });
 
@@ -63,6 +88,8 @@ function BoardArea() {
         profileClassName={styles.boardProfile}
         whiteProfile={analysisGame.players.white}
         blackProfile={analysisGame.players.black}
+        whiteClock={whiteClock}
+        blackClock={blackClock}
         theme={{
             lightSquareColour: theme.board.lightSquareColour,
             darkSquareColour: theme.board.darkSquareColour,

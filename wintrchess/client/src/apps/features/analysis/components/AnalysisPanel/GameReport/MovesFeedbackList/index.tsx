@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 import { getNodeChain } from "shared/types/game/position/StateTreeNode";
@@ -15,6 +15,16 @@ import playBoardSound from "@/lib/boardSounds";
 
 import * as styles from "./MovesFeedbackList.module.css";
 
+function getPieceSymbol(san: string, isWhite: boolean): string {
+    if (!san) return "";
+    if (san.startsWith("O")) return isWhite ? "♔" : "♚";
+    const first = san[0];
+    if (first === first.toLowerCase()) return isWhite ? "♙" : "♟";
+    const whites: Record<string, string> = { N: "♘", B: "♗", R: "♖", Q: "♕", K: "♔" };
+    const blacks: Record<string, string> = { N: "♞", B: "♝", R: "♜", Q: "♛", K: "♚" };
+    return isWhite ? (whites[first] || "") : (blacks[first] || "");
+}
+
 function MovesFeedbackList() {
     const analysisGame = useAnalysisGameStore(state => state.analysisGame);
 
@@ -29,6 +39,8 @@ function MovesFeedbackList() {
             setCurrentStateTreeNode: state.setCurrentStateTreeNode
         }))
     );
+
+    const activeRef = useRef<HTMLDivElement>(null);
 
     const nodeChain = useMemo(() => (
         getNodeChain(analysisGame.stateTree)
@@ -46,12 +58,6 @@ function MovesFeedbackList() {
             const white = moves[i].state.moveColour === PieceColour.WHITE
                 ? moves[i]
                 : null;
-            const black = moves[i].state.moveColour === PieceColour.BLACK
-                ? moves[i]
-                : (moves[i + 1]?.state.moveColour === PieceColour.BLACK
-                    ? moves[i + 1]
-                    : null
-                );
 
             if (white) {
                 pairs.push({
@@ -70,6 +76,10 @@ function MovesFeedbackList() {
 
         return pairs;
     }, [nodeChain]);
+
+    useEffect(() => {
+        activeRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, [currentStateTreeNode]);
 
     function getEvalStr(node: (typeof nodeChain)[0]) {
         const line = getTopEngineLine(node.state.engineLines);
@@ -92,61 +102,74 @@ function MovesFeedbackList() {
             <span className={styles.headerSide}>Black</span>
         </div>
 
-        {movePairs.map(pair => (
-            <div key={pair.number} className={styles.row}>
-                <span className={styles.moveNum}>{pair.number}.</span>
+        <div className={styles.list}>
+            {movePairs.map(pair => {
+                const whiteActive = currentStateTreeNode === pair.white;
+                const blackActive = currentStateTreeNode === pair.black;
 
-                {pair.white
-                    ? <div
-                        className={`${styles.moveCell} ${currentStateTreeNode === pair.white ? styles.moveCellActive : ""}`}
-                        onClick={() => pair.white && handleClick(pair.white)}
-                    >
-                        {pair.white.state.classification && <img
-                            className={styles.classifIcon}
-                            src={classificationImages[pair.white.state.classification]}
-                        />}
-                        <span
-                            className={styles.moveSan}
-                            style={pair.white.state.classification
-                                ? { color: classificationColours[pair.white.state.classification] }
-                                : undefined
-                            }
-                        >
-                            {pair.white.state.move?.san || "?"}
-                        </span>
-                        {getEvalStr(pair.white) !== null && (
-                            <span className={styles.moveEval}>{getEvalStr(pair.white)}</span>
-                        )}
-                    </div>
-                    : <div className={styles.emptyCell}/>
-                }
+                return <div key={pair.number} className={styles.row}>
+                    <span className={styles.moveNum}>{pair.number}.</span>
 
-                {pair.black
-                    ? <div
-                        className={`${styles.moveCell} ${currentStateTreeNode === pair.black ? styles.moveCellActive : ""}`}
-                        onClick={() => pair.black && handleClick(pair.black)}
-                    >
-                        {pair.black.state.classification && <img
-                            className={styles.classifIcon}
-                            src={classificationImages[pair.black.state.classification]}
-                        />}
-                        <span
-                            className={styles.moveSan}
-                            style={pair.black.state.classification
-                                ? { color: classificationColours[pair.black.state.classification] }
-                                : undefined
-                            }
+                    {pair.white
+                        ? <div
+                            ref={whiteActive ? activeRef : undefined}
+                            className={`${styles.moveCell} ${whiteActive ? styles.moveCellActive : ""}`}
+                            onClick={() => pair.white && handleClick(pair.white)}
                         >
-                            {pair.black.state.move?.san || "?"}
-                        </span>
-                        {getEvalStr(pair.black) !== null && (
-                            <span className={styles.moveEval}>{getEvalStr(pair.black)}</span>
-                        )}
-                    </div>
-                    : <div className={styles.emptyCell}/>
-                }
-            </div>
-        ))}
+                            {pair.white.state.classification && <img
+                                className={styles.classifIcon}
+                                src={classificationImages[pair.white.state.classification]}
+                            />}
+                            <span className={styles.pieceSymbol}>
+                                {getPieceSymbol(pair.white.state.move?.san || "", true)}
+                            </span>
+                            <span
+                                className={styles.moveSan}
+                                style={pair.white.state.classification && !whiteActive
+                                    ? { color: classificationColours[pair.white.state.classification] }
+                                    : undefined
+                                }
+                            >
+                                {pair.white.state.move?.san || "?"}
+                            </span>
+                            {getEvalStr(pair.white) !== null && (
+                                <span className={styles.moveEval}>{getEvalStr(pair.white)}</span>
+                            )}
+                        </div>
+                        : <div className={styles.emptyCell}/>
+                    }
+
+                    {pair.black
+                        ? <div
+                            ref={blackActive ? activeRef : undefined}
+                            className={`${styles.moveCell} ${blackActive ? styles.moveCellActive : ""}`}
+                            onClick={() => pair.black && handleClick(pair.black)}
+                        >
+                            {pair.black.state.classification && <img
+                                className={styles.classifIcon}
+                                src={classificationImages[pair.black.state.classification]}
+                            />}
+                            <span className={styles.pieceSymbol}>
+                                {getPieceSymbol(pair.black.state.move?.san || "", false)}
+                            </span>
+                            <span
+                                className={styles.moveSan}
+                                style={pair.black.state.classification && !blackActive
+                                    ? { color: classificationColours[pair.black.state.classification] }
+                                    : undefined
+                                }
+                            >
+                                {pair.black.state.move?.san || "?"}
+                            </span>
+                            {getEvalStr(pair.black) !== null && (
+                                <span className={styles.moveEval}>{getEvalStr(pair.black)}</span>
+                            )}
+                        </div>
+                        : <div className={styles.emptyCell}/>
+                    }
+                </div>;
+            })}
+        </div>
     </div>;
 }
 

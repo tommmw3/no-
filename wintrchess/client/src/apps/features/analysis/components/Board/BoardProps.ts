@@ -13,6 +13,8 @@ interface BoardProps {
     profileStyle?: CSSProperties;
     whiteProfile?: PlayerProfile;
     blackProfile?: PlayerProfile;
+    whiteClock?: string;
+    blackClock?: string;
     node?: StateTreeNode;
     flipped?: boolean;
     evaluation?: Evaluation;

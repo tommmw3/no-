@@ -21,6 +21,7 @@ import GameSelection from "./GameSelection";
 import GameReport from "./GameReport";
 import GameAnalysis from "./GameAnalysis";
 import DatabasePanel from "./DatabasePanel";
+import EvaluationGraphArea from "./GameReport/EvaluationGraphArea";
 import AnalysisPanelProps from "./AnalysisPanelProps";
 import * as styles from "./AnalysisPanel.module.css";
 
@@ -80,7 +81,12 @@ function AnalysisPanel({
 
         return <GameReport/>;
     }
-    
+
+    const showEvalGraph = (
+        gameAnalysisOpen
+        && activeTab !== AnalysisTab.DATABASE
+    );
+
     return <div
         className={`${styles.wrapper} ${className}`}
         style={style}
@@ -116,6 +122,12 @@ function AnalysisPanel({
 
             {renderTabContent()}
         </div>
+
+        {showEvalGraph && (
+            <div className={styles.evalGraphContainer}>
+                <EvaluationGraphArea/>
+            </div>
+        )}
 
         <div className={styles.traverserContainer}>
             <StateTreeTraverser className={styles.traverser} />

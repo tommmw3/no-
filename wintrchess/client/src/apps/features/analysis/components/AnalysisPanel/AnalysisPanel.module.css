@@ -22,24 +22,24 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px 16px 9px;
+    padding: 10px 16px 8px;
     font-family: "Chess Sans", "Nunito", sans-serif;
     font-weight: 700;
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     color: #e8eaed;
     letter-spacing: 0.01em;
 }
 
 .title::before {
     content: "♟";
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     color: var(--ui-blue);
 }
 
 @media (max-width: 900px) {
     .title {
         font-size: 1rem;
-        padding: 9px 14px 7px;
+        padding: 8px 14px 6px;
     }
 }
 
@@ -48,9 +48,17 @@
     flex-grow: 1;
     flex-direction: column;
     gap: 8px;
-    padding: 10px;
+    padding: 8px;
     overflow-y: auto;
     overscroll-behavior: contain;
+    min-height: 0;
+}
+
+.evalGraphContainer {
+    flex-shrink: 0;
+    padding: 6px 8px;
+    border-top: 1px solid var(--ui-shade-4);
+    background-color: var(--ui-shade-2);
 }
 
 .traverserContainer {

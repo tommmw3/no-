@@ -61,7 +61,8 @@ function generateTreeView(rootNode: StateTreeNode) {
     renderChildrenOf(rootNode, 0);
 
     return nodeGroups.map(
-        group => <LineGroup
+        (group, index) => <LineGroup
+            key={index}
             {...group}
             initialPosition={rootNode.state.fen}
         />

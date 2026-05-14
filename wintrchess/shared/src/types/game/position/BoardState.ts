@@ -12,7 +12,8 @@ export const boardStateSchema = z.object({
     engineLines: z.array(engineLineSchema),
     classification: z.enum(Classification).optional(),
     accuracy: z.number().optional(),
-    opening: z.string().optional()
+    opening: z.string().optional(),
+    clock: z.string().optional()
 });
 
 export type BoardState = z.infer<typeof boardStateSchema>;

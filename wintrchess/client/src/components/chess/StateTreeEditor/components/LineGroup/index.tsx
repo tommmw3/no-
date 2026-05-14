@@ -22,6 +22,7 @@ function LineGroup({
 
     return <div className={styles.wrapper}>
         {range(indentCount).map(index => <Indent
+            key={index}
             style={{
                 position: "absolute",
                 top: "-3px",
@@ -43,9 +44,9 @@ function LineGroup({
             ) ? "." : "..."}
         </Text>
 
-        {nodes.map(node => node
-            ? <Move node={node} />
-            : <Text>...</Text>
+        {nodes.map((node, i) => node
+            ? <Move key={node.state.fen ?? i} node={node} />
+            : <Text key={i}>...</Text>
         )}
     </div>;
 }

@@ -22,6 +22,18 @@ function parseStateTree(game: Game) {
             const move = new Chess(lastNode.state.fen)
                 .move(pgnMove.notation.notation);
 
+            // Parse clock time from PGN move annotations
+            let clock: string | undefined;
+            const diagClock = (pgnMove as any).commentDiag?.clk;
+            if (diagClock) {
+                clock = diagClock;
+            } else if ((pgnMove as any).commentAfter) {
+                const m = (pgnMove as any).commentAfter.match(
+                    /\[%clk\s+(\d+:\d+:\d+)\]/
+                );
+                if (m) clock = m[1];
+            }
+
             const newNode: StateTreeNode = {
                 id: uniqueId(),
                 mainline: mainline,
@@ -36,7 +48,8 @@ function parseStateTree(game: Game) {
                     },
                     moveColour: move.color == "w"
                         ? PieceColour.WHITE
-                        : PieceColour.BLACK
+                        : PieceColour.BLACK,
+                    clock
                 }
             };
 

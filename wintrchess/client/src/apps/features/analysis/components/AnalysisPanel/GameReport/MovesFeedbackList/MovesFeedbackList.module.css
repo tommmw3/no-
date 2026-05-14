@@ -10,42 +10,47 @@
 .header {
     display: flex;
     align-items: center;
-    padding: 7px 10px;
+    padding: 6px 8px;
     background-color: var(--ui-shade-4);
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
-    color: #5a6370;
+    color: #4a5568;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     border-bottom: 1px solid var(--ui-shade-3);
-    flex-shrink: 0;
 }
 
 .headerNum {
     width: 28px;
     flex-shrink: 0;
+    color: #3a4455;
 }
 
 .headerSide {
     flex: 1;
-    text-align: center;
+    text-align: left;
+    padding-left: 4px;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
 }
 
 .row {
     display: flex;
     align-items: center;
-    padding: 0 8px;
-    border-bottom: 1px solid rgba(255,255,255,0.03);
-    min-height: 30px;
-    transition: background 0.1s;
+    padding: 0 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.025);
+    min-height: 32px;
 }
 
 .row:nth-child(odd) {
-    background-color: var(--ui-shade-3);
+    background-color: #191c20;
 }
 
 .row:nth-child(even) {
-    background-color: var(--ui-shade-2);
+    background-color: #1e2126;
 }
 
 .row:last-child {
@@ -55,35 +60,41 @@
 .moveNum {
     width: 28px;
     flex-shrink: 0;
-    color: #44505e;
+    color: #3a4455;
     font-size: 0.75rem;
     font-weight: 600;
     text-align: right;
     padding-right: 6px;
+    font-family: "JetBrains Mono", monospace;
 }
 
 .moveCell {
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 5px;
+    gap: 3px;
+    padding: 3px 5px;
     border-radius: 5px;
     cursor: pointer;
     transition: background 0.1s;
     min-height: 26px;
+    overflow: hidden;
 }
 
 .moveCell:hover {
-    background: rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.07);
 }
 
 .moveCellActive {
-    background: rgba(74, 144, 217, 0.22) !important;
+    background: rgba(74, 144, 217, 0.28) !important;
 }
 
 .moveCellActive .moveSan {
-    color: #9ac8f0 !important;
+    color: #a8d4f5 !important;
+}
+
+.moveCellActive .pieceSymbol {
+    color: #a8d4f5 !important;
 }
 
 .moveCell + .moveCell {
@@ -91,24 +102,33 @@
 }
 
 .classifIcon {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
+}
+
+.pieceSymbol {
+    font-size: 0.82rem;
+    color: #7a8a9e;
+    flex-shrink: 0;
+    line-height: 1;
 }
 
 .moveSan {
     font-weight: 600;
-    color: #c8d0da;
+    color: #c8d2de;
     font-size: 0.85rem;
     letter-spacing: 0.01em;
+    white-space: nowrap;
 }
 
 .moveEval {
     margin-left: auto;
-    font-size: 0.72rem;
-    color: #556070;
+    font-size: 0.68rem;
+    color: #3a4860;
     flex-shrink: 0;
     font-family: "JetBrains Mono", monospace;
+    padding-left: 4px;
 }
 
 .emptyCell {
@@ -116,11 +136,11 @@
 }
 
 .title {
-    padding: 8px 12px 4px;
-    font-size: 0.72rem;
+    padding: 6px 10px 4px;
+    font-size: 0.68rem;
     font-weight: 700;
-    color: #5a6370;
-    letter-spacing: 0.06em;
+    color: #4a5568;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     background-color: var(--ui-shade-4);
 }

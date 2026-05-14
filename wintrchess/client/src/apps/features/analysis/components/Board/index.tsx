@@ -55,6 +55,8 @@ function Board({
     profileStyle,
     whiteProfile,
     blackProfile,
+    whiteClock,
+    blackClock,
     theme,
     piecesDraggable = true,
     node = defaultRootNode,
@@ -81,6 +83,8 @@ function Board({
 
     const topProfile = flipped ? whiteProfile : blackProfile;
     const bottomProfile = flipped ? blackProfile : whiteProfile;
+    const topClock = flipped ? whiteClock : blackClock;
+    const bottomClock = flipped ? blackClock : whiteClock;
 
     function onSquareClick(square: Square, piece?: Piece) {
         squares.setHighlighted([]);
@@ -149,7 +153,7 @@ function Board({
             className={`${styles.profile} ${profileClassName}`}
             style={{ borderRadius: "7px 7px 0 0", ...profileStyle }}
         >
-            <PlayerProfile profile={topProfile} />
+            <PlayerProfile profile={topProfile} clock={topClock} />
         </div>}
 
         <div className={styles.boardContainer} ref={boardContainerRef}>
@@ -201,7 +205,7 @@ function Board({
             className={`${styles.profile} ${profileClassName}`}
             style={{ borderRadius: "0 0 7px 7px", ...profileStyle }}
         >
-            <PlayerProfile profile={bottomProfile} />
+            <PlayerProfile profile={bottomProfile} clock={bottomClock} />
         </div>}
     </div>;
 }
