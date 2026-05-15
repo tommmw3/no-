@@ -2,25 +2,44 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    min-height: 400px;
+    min-height: 0;
 }
 
-.sectionHeader {
+/* ── Explorer tab bar ── */
+.explorerTabBar {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #5a6a7a;
-    padding: 4px 2px 0;
+    gap: 2px;
+    background: var(--ui-shade-2);
+    border-radius: 9px;
+    padding: 3px;
+    flex-shrink: 0;
 }
 
-.sectionIcon {
-    font-size: 0.9rem;
+.explorerTab {
+    flex: 1;
+    padding: 6px 8px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #7a8a9a;
+    font-size: 0.80rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
 }
 
+.explorerTab:hover {
+    color: #c8d8e8;
+    background: rgba(255,255,255,0.05);
+}
+
+.explorerTabActive {
+    background: var(--ui-shade-4) !important;
+    color: #e8eaed !important;
+}
+
+/* ── Explorer move panel ── */
 .lichessPanel {
     background: var(--ui-shade-2);
     border-radius: 10px;
@@ -28,46 +47,20 @@
     overflow: hidden;
 }
 
-.lichessLoading {
+.lichessLoading, .lichessEmpty {
     padding: 20px;
     text-align: center;
     color: #666;
     font-size: 0.85rem;
 }
 
-.lichessEmpty {
-    padding: 16px;
-    text-align: center;
-    color: #666;
-    font-size: 0.82rem;
-}
-
-.lichessSummary {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--ui-shade-4);
-}
-
-.lichessTotal {
-    font-size: 0.75rem;
-    color: #888;
-    flex-shrink: 0;
-    white-space: nowrap;
-}
-
-.lichessMoves {
-    display: flex;
-    flex-direction: column;
-}
-
-.lichessMovesHeader {
+/* ── Move table ── */
+.moveTableHead {
     display: grid;
-    grid-template-columns: 52px 64px 1fr;
+    grid-template-columns: 52px 64px 1fr 28px;
     gap: 4px;
     padding: 5px 10px;
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -75,41 +68,82 @@
     border-bottom: 1px solid var(--ui-shade-4);
 }
 
-.lichessMoveRow {
+.moveTableBody {
+    display: flex;
+    flex-direction: column;
+}
+
+.moveTableFoot {
     display: grid;
-    grid-template-columns: 52px 64px 1fr;
+    grid-template-columns: 52px 64px 1fr 28px;
     gap: 4px;
     align-items: center;
     padding: 6px 10px;
-    border-bottom: 1px solid rgba(255,255,255,0.03);
-    transition: background 0.1s;
+    border-top: 1px solid var(--ui-shade-4);
+    background: rgba(255,255,255,0.02);
 }
 
-.lichessMoveRow:last-child {
+.moveRow {
+    display: grid;
+    grid-template-columns: 52px 64px 1fr 28px;
+    gap: 4px;
+    align-items: center;
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.025);
+    cursor: pointer;
+    transition: background 0.1s;
+    user-select: none;
+}
+
+.moveRow:last-child {
     border-bottom: none;
 }
 
-.lichessMoveRow:hover {
-    background: rgba(255,255,255,0.04);
+.moveRow:hover {
+    background: rgba(74, 144, 217, 0.12);
 }
 
-.lichessMoveSan {
-    font-family: "Chess Sans", "Nunito", sans-serif;
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: #c8d8e8;
+.moveRow:active {
+    background: rgba(74, 144, 217, 0.22);
 }
 
-.lichessMoveScore {
-    font-size: 0.78rem;
-    font-family: "JetBrains Mono", monospace;
-    font-weight: 600;
+.colMove {
+    display: flex;
+    align-items: center;
 }
 
-.lichessMoveBar {
+.colGames {
+    display: flex;
+    align-items: center;
+}
+
+.colBar {
+    display: flex;
+    align-items: center;
     min-width: 0;
 }
 
+.colQuality {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+}
+
+.moveSan {
+    font-family: "Chess Sans", "Nunito", sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #c8d8e8;
+}
+
+.moveScore {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+/* ── Win bar ── */
 .winBar {
     display: flex;
     height: 18px;
@@ -119,11 +153,11 @@
 }
 
 .winSegW {
-    background: #e8e8e8;
+    background: #d8d8d8;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     font-weight: 700;
     color: #333;
     transition: width 0.3s ease;
@@ -131,30 +165,54 @@
     overflow: hidden;
 }
 
-.winSegD {
-    background: #8a9aaa;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.65rem;
-    font-weight: 700;
-    color: #fff;
-    transition: width 0.3s ease;
-    min-width: 0;
-    overflow: hidden;
-}
-
 .winSegB {
-    background: #222;
+    background: #2a2a2a;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     font-weight: 700;
     color: #ccc;
     transition: width 0.3s ease;
     min-width: 0;
     overflow: hidden;
+}
+
+.explorerHint {
+    padding: 5px 10px 6px;
+    font-size: 0.68rem;
+    color: #3a4a5a;
+    text-align: center;
+    border-top: 1px solid var(--ui-shade-4);
+}
+
+/* ── Players panel ── */
+.playersPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #5a6a7a;
+    padding: 2px 0 0;
+}
+
+.sectionIcon {
+    font-size: 0.88rem;
+}
+
+.playerSearchBar {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
 }
 
 .topBar {
@@ -238,7 +296,6 @@
     justify-content: space-between;
     font-size: 0.78rem;
     color: #999;
-    flex-shrink: 0;
 }
 
 .pagination {
@@ -273,32 +330,54 @@
 .gameRow {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 7px 10px;
+    gap: 3px;
+    padding: 8px 10px;
     border-radius: 8px;
     cursor: pointer;
     transition: background 0.1s;
     border: 1px solid transparent;
+    background: var(--ui-shade-2);
 }
 
 .gameRow:hover {
-    background: rgba(255,255,255,0.07);
-    border-color: var(--ui-shade-4);
+    background: rgba(74, 144, 217, 0.1);
+    border-color: rgba(74, 144, 217, 0.25);
+}
+
+.gameRowTop {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .gamePlayers {
-    font-size: 0.86rem;
-    font-weight: 500;
-    color: #ddd;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #dde;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gameResult {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #aaa;
+    flex-shrink: 0;
+    padding: 1px 5px;
+    background: var(--ui-shade-4);
+    border-radius: 4px;
 }
 
 .gameMeta {
-    font-size: 0.75rem;
-    color: #888;
+    font-size: 0.73rem;
+    color: #666;
 }
 
 .empty {
-    color: #777;
+    color: #666;
     font-size: 0.85rem;
     padding: 20px 0;
     text-align: center;
